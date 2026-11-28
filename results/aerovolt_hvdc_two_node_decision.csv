@@ -1,0 +1,2 @@
+harness_choice,local_stable,hinf_stable,local_worst_V,hinf_worst_V,local_worst_case,hinf_worst_case,local_max_modulation_J,hinf_max_modulation_J,hinf_synthesis_gamma,local_grid_score,hinf_grid_score
+local,1,0,0.806859483168296,0.79811931069969,pack_and_asymmetry,pack_and_asymmetry,4.37844498438214,4.46633920041879,1.67822283493423,1.73750997481393,1.67813646330487

@@ -1,1 +1,19 @@
-# aerovolt
+# AeroVolt
+
+AeroVolt studies electrical architectures for an original 19-passenger commuter in [MathWorks Project 200](https://github.com/mathworks/MATLAB-Simulink-Challenge-Project-Hub/tree/main/projects/Electrification%20of%20Aircraft). It combines finite battery storage, DC/AC/mixed distribution and modeled propulsion and 28 V loads. The engineering question is which architecture can deliver the same flight services within energy and voltage constraints.
+
+Open [AeroVolt.slx](AeroVolt.slx) in MATLAB R2024a with Simulink, Simscape and Simscape Electrical. This is the main schematic for 900 V DC traction and zonal essential power. The comparison harness replays a common prescribed mission with loss and service maps derived from physical Simscape operating points.
+
+```matlab
+addpath('tests')
+run_aerovolt_comparable_mission
+view_aerovolt_mission3d(1700)
+```
+
+On the 75 km profile, all three networks meet the modeled service demand. DC uses **216.65 kWh**, compared with **219.64 kWh** for AC and **218.50 kWh** for mixed. At 150 km, only DC meets both modeled services from a full pack. Starting at 95% SOC exposes a reserve limitation. The aircraft is a simulation study. [Methods, assumptions and results](docs/mission_comparable.md)
+
+`models/` contains physical assumptions and control calculations. `tests/` contains the mission and two-zone transient harnesses. `results/` contains measurements, replay traces and figures.
+
+**Generative AI.** Codex agents helped formulate the equal-capacitance control, independently checked the differential-mode calculation and challenged the H∞ controller selection. MATLAB and Simscape runs supplied the recorded evidence. [Two-zone results](results/aerovolt_hvdc_two_node.csv)
+
+[Third-party notice](reference/MathWorks_Air_Taxi_LICENSE.md)

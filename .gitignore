@@ -1,0 +1,9 @@
+slprj/
+*.slxc
+*.asv
+*.autosave
+*.slx.r*
+*.mex*
+matlab.mat
+.DS_Store
+Thumbs.db
