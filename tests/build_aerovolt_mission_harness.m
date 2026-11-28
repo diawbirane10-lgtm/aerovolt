@@ -18,7 +18,7 @@ set_param(model,'Solver','FixedStepDiscrete','FixedStep','1','StopTime','mission
 w = get_param(model,'ModelWorkspace');
 w.assignin('mission',timeseries([1e3*profile.shaft_demand_kW,profile.distance_km, ...
     profile.thrust_required_N,profile.airspeed_mps],profile.time_s));
-w.assignin('pack',[m.mainCapacityAh m.mainResistanceOhm m.mainLimitW m.mainSocFloor 10 1]);
+w.assignin('pack',[m.mainCapacityAh m.mainResistanceOhm m.mainLimitW m.mainSocFloor 10 1 0]);
 w.assignin('map',maps(:,:,1));
 w.assignin('initialSoc',1);
 add_block('simulink/Sources/From Workspace',[model '/Shared flight demand'], ...

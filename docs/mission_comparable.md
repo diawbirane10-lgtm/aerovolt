@@ -19,6 +19,10 @@ On the 75 km profile, all three paths deliver 196.27 kWh at the shaft and the sa
 - The [native MATLAB 3D figure](../results/aerovolt_mission3d.png) displays a conceptual DC architecture and time traces for the three paths. The aircraft shape is an illustration. The numeric labels and curves come from the saved Simulink replay.
 - The [two-zone 900 V case table](../results/aerovolt_hvdc_two_node.csv) contains a separate transient experiment. Moving capacitance from the common node to the local propulsion zones changed the observed differential growth rate from +72.92 to −57.59 s⁻¹ at equal total capacitance of 6 mF. Integration of this placement into the aircraft mass and dynamic model remains open.
 
+## Voltage follow-up
+
+The [matched 480/600 V study](voltage_et_reserve.md) verifies that both higher-voltage paths can meet modeled service on the full-pack 150 km profile, at slightly higher energy than DC. It also exposes the shared reserve limit under a 95% start.
+
 ## Next comparison
 
 At equal shaft and essential-service requirements, vary drive-link voltage headroom and start-of-flight SOC for all three networks. Verify the resulting envelope in Simscape at high power and weak battery voltage. Add installed hardware masses to the common flight loop, then replay the same fault and service requirements in all networks. Use the admissible cases to make recommendations for passengers, industry and public decision-makers.

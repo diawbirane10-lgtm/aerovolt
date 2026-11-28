@@ -1,12 +1,13 @@
 function [metrics,nextSoc] = aeroVoltMissionPowerStep(demand,soc,cfg,map)
 % Average-power mission step linked to the common dynamometer measurements.
-% cfg = [Ah, battery ohm, terminal limit W, reserve SOC, rated channels, dt s].
+% cfg = [Ah, battery ohm, terminal limit W, reserve SOC, rated channels, dt s, link margin V].
 % map = [shaft W, motor-drive loss W, cable W, inverter W, rectifier W,
 %        auxiliary W, auxiliary converter W, link-to-pack voltage ratio, pack V].
 shaftDemand = demand(1);
 units = cfg(5);
 r = cfg(2);
 dt = cfg(6);
+marginV = cfg(7);
 beta = (1-.75*900/855)/(1-.75);
 openVoltage = 900*soc/(1-beta*(1-soc));
 energyCurrent = max(0,(soc-cfg(4))*cfg(1)*3600/dt);
@@ -16,7 +17,7 @@ current = min(energyCurrent,2*packPowerLimit/(openVoltage+sqrt(openVoltage^2-4*r
 % Stay on the high-voltage branch of the source/load equilibrium. If the
 % pack limit binds, allocate the available terminal power to auxiliaries first.
 voltage = openVoltage-r*current;
-ratedShaft = feasibleShaft(shaftDemand/units,voltage,map);
+ratedShaft = feasibleShaft(shaftDemand/units,voltage,map,marginV);
 need = units*sum(channelPower(ratedShaft,voltage,map));
 if need<=current*voltage
     low = 0;
@@ -24,7 +25,7 @@ if need<=current*voltage
     for k = 1:25
         trial = (low+high)/2;
         v = openVoltage-r*trial;
-        allowed = feasibleShaft(shaftDemand/units,v,map);
+        allowed = feasibleShaft(shaftDemand/units,v,map,marginV);
         trialNeed = units*sum(channelPower(allowed,v,map));
         if trialNeed>trial*v
             low = trial;
@@ -34,7 +35,7 @@ if need<=current*voltage
     end
     current = (low+high)/2;
     voltage = openVoltage-r*current;
-    ratedShaft = feasibleShaft(shaftDemand/units,voltage,map);
+    ratedShaft = feasibleShaft(shaftDemand/units,voltage,map,marginV);
 end
 
 supply = current*voltage/units;
@@ -69,11 +70,11 @@ metrics = [demand(2);soc;shaftDemand;shaft;demand(3);thrust;auxDemand;actual(3)*
     units*actual(7);current*voltage-units*sum(actual);demand(4)];
 end
 
-function shaft = feasibleShaft(request,v,map)
+function shaft = feasibleShaft(request,v,map,marginV)
 % The link estimate at the requested operating point makes the torque
 % limiter conservative when load relief raises receiving voltage.
 shaft = min(request,map(end,1));
-link = terminalLink(shaft,v,map);
+link = terminalLink(shaft,v,map)-marginV;
 ratedTorqueNm = interp1([400 500 620 950],[0 220 525 525],min(950,max(400,link)),'linear');
 shaft = min(shaft,ratedTorqueNm*3000*2*pi/60);
 end

@@ -86,7 +86,7 @@ for k=1:3
 end
 plot(a,dc.time_s/60,dc.shaft_demand_W/1000,'--','Color',ink,'LineWidth',.9);
 xline(a,snapshot_s/60,':','Color',ink,'HandleVisibility','off');
-legend(a,{'DC','AC','Mixed','Demand'},'Location','northoutside','NumColumns',4,'Box','off');
+legend(a,{'DC','AC 480 V','Mixed 480 V','Demand'},'Location','northoutside','NumColumns',4,'Box','off');
 title(a,'Delivered propulsion','Color',ink);
 ylabel(a,'Shaft power (kW)');
 style(a);

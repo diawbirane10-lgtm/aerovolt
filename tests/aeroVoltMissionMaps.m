@@ -1,10 +1,25 @@
-function [maps,topologies] = aeroVoltMissionMaps(root)
-% Prepare the measured nominal 3000-rpm points for the mission harness.
+function [maps,topologies,voltageLL] = aeroVoltMissionMaps(root,studyVoltage)
+% Prepare measured 3000-rpm drive points, with an optional 600 V comparison.
+arguments
+    root
+    studyVoltage (1,1) logical = false
+end
 raw = readtable(fullfile(root,'results','aerovolt_drive_points.csv'),'TextType','string');
 topologies = ["dc";"ac";"mixed"];
-maps = zeros(4,9,3);
+voltageLL = [NaN;480;480];
+if studyVoltage
+    campaign = readtable(fullfile(root,'results','aerovolt_drive_voltage.csv'),'TextType','string');
+    raw = [raw;campaign(campaign.scenario=="map_600vac",:)];
+    topologies = [topologies;"ac";"mixed"];
+    voltageLL = [voltageLL;600;600];
+end
+maps = zeros(4,9,numel(topologies));
 for k = 1:numel(topologies)
-    rows = raw(raw.topology==topologies(k) & ismember(raw.scenario,["zero_torque","nominal"]),:);
+    if voltageLL(k)==600
+        rows = raw(raw.topology==topologies(k) & raw.scenario=="map_600vac",:);
+    else
+        rows = raw(raw.topology==topologies(k) & ismember(raw.scenario,["zero_torque","nominal"]),:);
+    end
     rows = sortrows(rows,'shaft_request_W');
     assert(isequal(rows.shaft_request_W,[0;50000;100000;150000]) && ...
         all(rows.service_met==1) && max(abs(rows.balance_residual_W))<.01, ...

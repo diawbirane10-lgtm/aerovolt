@@ -10,7 +10,7 @@ run_aerovolt_comparable_mission
 view_aerovolt_mission3d(1700)
 ```
 
-On the 75 km profile, all three networks meet the modeled service demand. DC uses **216.65 kWh**, compared with **219.64 kWh** for AC and **218.50 kWh** for mixed. At 150 km, only DC meets both modeled services from a full pack. Starting at 95% SOC exposes a reserve limitation. The aircraft is a simulation study. [Methods, assumptions and results](docs/mission_comparable.md)
+On the 75 km profile, all three networks meet the modeled service demand. DC uses **216.65 kWh**, compared with **219.64 kWh** for AC and **218.50 kWh** for mixed. At 150 km from a full pack, the DC path and both 600 V AC-link designs meet modeled service. The 480 V designs lose shaft power. The 95% start exposes a reserve limit. [Voltage sensitivity](docs/voltage_et_reserve.md) The aircraft is a simulation study. [Methods, assumptions and results](docs/mission_comparable.md)
 
 `models/` contains physical assumptions and control calculations. `tests/` contains the mission and two-zone transient harnesses. `results/` contains measurements, replay traces and figures.
 
