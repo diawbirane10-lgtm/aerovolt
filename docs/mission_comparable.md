@@ -26,3 +26,9 @@ The [matched 480/600 V study](voltage_et_reserve.md) verifies that both higher-v
 ## Next comparison
 
 At equal shaft and essential-service requirements, vary drive-link voltage headroom and start-of-flight SOC for all three networks. Verify the resulting envelope in Simscape at high power and weak battery voltage. Add installed hardware masses to the common flight loop, then replay the same fault and service requirements in all networks. Use the admissible cases to make recommendations for passengers, industry and public decision-makers.
+
+## Recommendations from the modeled missions
+
+- **Passengers.** Use route-specific evidence of range and reserve when assessing regional electric service. In the 150 km DC replay, changing the departure battery from 100% to 95% leaves 96 seconds of shaft-power demand unmet. The result motivates checking service and reserve data for the actual route. [Reserve sensitivity](voltage_et_reserve.md)
+- **Industry.** Carry the DC architecture forward as the reference prototype. On the full-pack 150 km profile, it uses 3.20 kWh less than the 600 V mixed path and 4.09 kWh less than the 600 V AC path at matched service. This margin is about 1% of modeled source energy, so compare installed mass, cooling, and protection before selecting hardware. [Energy and matched service](../results/aerovolt_voltage_mission.csv)
+- **Public decision-makers.** Support common test profiles for reduced departure charge and independent essential-power backup. The 95% departure exposes the reserve floor in the comparison. The separate DC experiment shows how to report zone voltage and source transfer under explicit power faults. Operational and environmental outcomes require further evidence. [Integrated fault results](aerovolt_circuit_integre.md)

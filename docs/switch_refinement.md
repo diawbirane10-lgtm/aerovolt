@@ -22,6 +22,8 @@ The first reserve continues delivering power until the sampled transfer to the l
 The 50 to 25 µs change is less than 0.000001 V for either minimum and less than 0.001 ms for both time comparisons. The second event meets the screen without a solver minimum-step warning. In the first event a minimum-step warning persists at every tested step limit. Agreement of the 28 V minima supports the model's continuity result. The initial high-voltage switching waveform and peak stress remain open. [Measured results](../results/aerovolt_switch_refinement.csv) · [Convergence screen](../results/aerovolt_switch_refinement_comparison.csv) · [Plots](../results/aerovolt_switch_refinement.png)
 
 
+A dedicated [contactor sensitivity study](contactor_study.md) revisits the first transfer from the recorded cruise operating point.
+
 ## Reproduce
 
 ```matlab
