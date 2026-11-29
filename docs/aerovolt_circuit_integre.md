@@ -26,7 +26,7 @@ Trois essais de 20 s ont été exécutés sous R2024a avec les mêmes blocs que 
 | Ouverture du pack | 26,843 / 26,852 V | Première réserve, environ 597 W aux bornes |
 | Ouverture du pack puis perte de la première réserve | 26,843 / 26,852 V | Batteries zonales, environ 206 W aux bornes |
 
-Dans les deux essais avec coupure, le courant du pack passe sous 18 µA dans la fenêtre mesurée. La puissance propulsive estimée descend à environ 1,4 W dans cette même fenêtre. La tension zonale se stabilise autour de 27,05 V au cockpit et 27,08 V à l'avant dans l'essai à double perte. Le solveur a signalé une difficulté ponctuelle juste après l'ouverture dans l'essai court. La réponse de commutation rapide requiert une campagne à pas resserré. [Mesures des essais courts](../results/aerovolt_integrated_short.csv)
+Dans les deux essais avec coupure, le courant du pack passe sous 18 µA dans la fenêtre mesurée. La puissance propulsive estimée descend à environ 1,4 W dans cette même fenêtre. La tension zonale se stabilise autour de 27,05 V au cockpit et 27,08 V à l'avant dans l'essai à double perte. Le solveur a signalé une difficulté ponctuelle juste après l'ouverture dans l'essai court. Les [relectures à pas resserré](switch_refinement.md) confirment le résultat de continuité du 28 V. Un avertissement de pas minimal reste présent à l'ouverture du pack. [Mesures des essais courts](../results/aerovolt_integrated_short.csv)
 
 
 ## Mission de 2 100 s
