@@ -16,6 +16,16 @@ La mission impose une demande à l'arbre sur 150 km. Elle calcule un budget éle
 
 Le modèle combine la capacité distribuée avec une limite locale de puissance fondée sur la mesure de tension. Chaque zone utilise 4 mΩ, 6 µH et 4,7 mF, avec 2 mF au nœud commun. Le filtre de mesure à 10 ms pilote l'enveloppe de puissance. Les résultats H∞ précédents du banc distinct à deux nœuds justifient la comparaison avec une commande locale. Ils ne valent pas qualification de la stabilité de ce circuit à l'échelle du kilohertz. Les branches partagent le pack, son retour électrique et l'autorisation de propulsion issue de la zone avant. [Résultats de commande sur le banc à deux nœuds](../results/aerovolt_hvdc_two_node_decision.csv)
 
+### Commandes avancées à comparer
+
+La rampe locale 540–550 V reste le témoin. Sur le banc à deux nœuds, le H∞ réduit le pire pic de 0,807 à 0,798 V. Le modèle linéarisé présente un pôle à partie réelle positive dans un cas de tolérance des condensateurs. Le banc a retenu la commande locale. [Décision](../results/aerovolt_hvdc_two_node_decision.csv)
+
+Comparer la rampe, un limiteur adaptatif déterministe et un superviseur flou Sugeno. Le Sugeno utilise la marge de tension par branche et la pente filtrée de cette tension. Garder les capteurs, le filtrage, les saturations et les protections identiques. Le témoin DC à 22 % de charge et 65 kW à l'arbre par voie a donné 556 V minimum au variateur. Partir de ce point pour augmenter temporairement la demande d'une branche, près du seuil de repli et avec le pack connecté. [Témoin Simscape](../results/aerovolt_voltage_reserve_bench.csv) · [Étude IET sur la logique floue](https://doi.org/10.1049/cth2.70015)
+
+Mesurer le minimum de tension, le courant de pointe, le temps de récupération, l'énergie mécanique non servie par voie, la dissymétrie et la continuité du 28 V. Comparer les kWh du pack à service égal, récupération incluse. Le modèle intégré estime l'énergie mécanique par une carte. Une validation matérielle du gain demanderait une mesure de couple et de vitesse ainsi qu'un bilan des pertes.
+
+Un MPC pourra utiliser une prévision commune de la demande pour gérer le courant et la réserve batterie. L'amortissement rapide du bus demande une boucle dédiée. Le filtre actuel de 10 ms atténue la mesure d'environ 36 dB à 1 kHz. Fuzzy Logic Toolbox, Model Predictive Control Toolbox et Stateflow sont installés sur la R2024a utilisée. La création d'un objet Sugeno a été vérifiée. Les performances du nouveau superviseur restent à mesurer. [MPC pour la gestion énergétique](https://doi.org/10.1109/TCST.2022.3193295) · [Commande adaptative sur banc de puissance](https://arxiv.org/abs/2603.17518)
+
 ## Premiers essais sur le circuit couplé
 
 Trois essais de 20 s ont été exécutés sous R2024a avec les mêmes blocs que la mission. La coupure du pack est avancée à 8 s. La deuxième injection a lieu à 13 s si elle est sélectionnée.
@@ -35,6 +45,8 @@ Les trois scénarios ont atteint la fin du profil de vol prescrit. Sans perte de
 
 Ces résultats couvrent le transfert électrique sur un profil prescrit, sans modèle aérodynamique de trajectoire après coupure. Les courbes aux premières millisecondes sont affectées par des avertissements de pas du solveur. La version livrée épure les raccords orphelins du dessin. Les trois essais courts ont été rejoués après cette modification et retrouvent les mêmes résultats. [Tableau de mission](../results/aerovolt_integrated_mission.csv) · [Courbes](../results/aerovolt_integrated_mission.png) · [Schéma](../results/aerovolt_integrated_schematic.png)
 
+
+[Courbes des deux transferts 28 V pour le portfolio](../results/aerovolt_portfolio_28V.png)
 
 ## Scénarios
 
