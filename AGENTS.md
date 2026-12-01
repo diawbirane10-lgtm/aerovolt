@@ -1,0 +1,178 @@
+# AGENTS.md — AeroVolt : cadrage et reprise de travail
+
+**Décision du porteur de projet : 1er décembre 2026.**  
+**Phase active : MATLAB-first — architecture électrique et énergétique.**  
+**Phase ultérieure : AutoCAD Electrical 2024, uniquement après validation de la conception sous MATLAB.**
+
+Ce fichier est le point d'entrée des agents Codex et des futurs contributeurs. Lire aussi le README et les documents techniques existants. Il fixe le périmètre et les règles de reprise ; il ne remplace ni les exigences officielles du challenge, ni les résultats et limitations détaillés des essais. Les chiffres ci-dessous sont un instantané documentaire, pas une nouvelle exécution.
+
+## 1. Mission et objectif
+
+AeroVolt est le projet intégrateur de l'année universitaire 2026–2027 en génie électrique et systèmes intelligents (GESI), et répond au [MathWorks Project 200 — Electrification of Aircraft](https://github.com/mathworks/MATLAB-Simulink-Challenge-Project-Hub/tree/main/projects/Electrification%20of%20Aircraft).
+
+Concevoir, dimensionner, comparer et valider une architecture électrique et énergétique cohérente pour l'avion commuter original de 19 passagers étudié dans ce dépôt. Conserver les trois axes du sujet (stockage, distribution électrique, charges) et l'étude comparative AC/DC/mixte. Vérifier les exigences officielles et leur traçabilité avant toute modification substantielle.
+
+Le projet doit démontrer une contribution d'ingénierie et de recherche mesurable : service propulsif et essentiel rendu, bilan énergétique, tenue en tension, stabilité, masse installée, protections, continuité de service et sûreté. Ne pas transformer le projet en collection de logiciels ou en assemblage de fonctionnalités sans besoin démontré.
+
+## 2. Décisions de périmètre non négociables
+
+| Sujet | Décision |
+|---|---|
+| MATLAB R2024a | Environnement principal de calcul, modélisation, simulation et vérification. |
+| Simulink / Simscape / Simscape Electrical | Priorité absolue ; développer et valider le système électrique et énergétique intégré. |
+| Stateflow | Autorisé si utile pour la logique séquentielle et la supervision dans le modèle MATLAB. |
+| Autres toolboxes MATLAB | Utiliser selon disponibilité et besoin justifié, sans dépendances superflues. |
+| AutoCAD Electrical 2024 | Phase différée : transposition détaillée de l'architecture validée. Ne pas commencer les plans maintenant. |
+| CODESYS, TIA Portal, PLC, firmware C/C++, matériel embarqué | Reportés ; aucun développement autonome d'automate dans la phase actuelle. |
+| Python | Vérification indépendante ponctuelle si utile ; pas de remplacement du modèle de référence MATLAB. |
+| Caneco, ETAP et autres CAO/calcul | Pas de nouveau chantier logiciel dans le périmètre actuel. |
+| Fabrication, qualification/certification réelle, faisceaux mécaniques 3D | Hors périmètre actuel. |
+
+Ne pas imposer un nombre d'automates, une topologie redondante, une tension de bus ou un type d'appareillage pour des raisons pédagogiques. L'architecture doit découler des exigences, des résultats et des compromis physiques. Ne pas ajouter de relais, sectionneur ou disjoncteur sans fonction justifiée.
+
+## 3. Reprise : état documenté du dépôt au 01/12/2026
+
+La branche de référence est `main`. Avant toute intervention, contrôler l'état Git, les derniers commits et l'état local ; des modifications plus récentes peuvent exister. Ne pas écraser le travail existant.
+
+### Fichiers de référence
+
+| Chemin | Rôle |
+|---|---|
+| [README.md](README.md) | Vue d'ensemble, résultats et commandes. |
+| [AeroVolt.slx](AeroVolt.slx) | Circuit intégré autonome de référence (stockage, distribution, charges). |
+| [models/](models/) | Hypothèses physiques, réglages, construction des circuits et logique de mission. |
+| [tests/](tests/) | Bancs comparatifs, transitoires, essais intégrés et scripts de validation. |
+| [results/](results/) | Données mesurées en simulation, traces, figures et preuves existantes. |
+| [docs/aerovolt_circuit_integre.md](docs/aerovolt_circuit_integre.md) | Architecture intégrée, contrôle local et pistes de commande. |
+| [docs/mission_comparable.md](docs/mission_comparable.md) | Comparaison à service égal et méthodes. |
+| [docs/voltage_et_reserve.md](docs/voltage_et_reserve.md) | Sensibilité tension/SOC et enveloppe de fonctionnement. |
+| [docs/switch_refinement.md](docs/switch_refinement.md) | Relectures à pas resserré lors des transferts. |
+| [docs/contactor_study.md](docs/contactor_study.md) | Sensibilité de l'ouverture du contacteur HT. |
+
+### Acquis à préserver
+
+- Architecture de référence DC de classe 900 V, pack fini de 600 kWh nominaux dans la comparaison, deux groupes de traction, dix voies équivalentes, distribution auxiliaire 28 V et réserves essentielles. Les variantes AC et mixte restent des alternatives à comparer, pas des réseaux à ajouter artificiellement au circuit principal.
+- Sur 75 km à service modélisé égal : 216,65 kWh DC, 219,64 kWh AC, 218,50 kWh mixte.
+- Sur 150 km à pleine charge initiale : le DC et les variantes AC/mixte à 600 V satisfont la demande modélisée ; les variantes à 480 V présentent des déficits propulsifs. Le démarrage à 95 % SOC révèle la contrainte de réserve.
+- Circuit intégré : perte du pack à 1700 s puis indisponibilité de la première réserve à 1705 s ; minima documentés d'environ 26,84 V et 26,85 V dans les deux zones essentielles. Cela démontre une continuité électrique modélisée du 28 V, pas une poursuite de vol sûre après perte de propulsion.
+- Le banc distinct à deux nœuds a comparé la capacité distribuée et le contrôle local au H∞. La rampe locale 540–550 V reste le témoin retenu ; ne pas présenter H∞, Sugeno, MPC ou un autre contrôle comme validé sans preuve spécifique.
+
+### Limites ouvertes importantes
+
+- La trajectoire de vol est prescrite ; aucune dynamique aérodynamique après perte de propulsion n'est résolue.
+- Le circuit intégré estime la puissance mécanique à partir de cartes ; les convertisseurs moyennés et interrupteurs idéalisés ne valident pas les contraintes de commutation, d'arc ou de qualification matérielle.
+- Un avertissement de pas minimal du solveur persiste à l'ouverture du pack, malgré les raffinements de pas. La continuité du 28 V est documentée, mais les pics de contrainte HT et l'énergie dissipée ne sont pas qualifiés pour choisir du matériel.
+- La plage SOC 20–22 % reste à documenter par des points physiques ; les masses installées, le refroidissement, les protections et les défauts comparables AC/DC/mixte restent à approfondir.
+- L'applicabilité des seuils et hypothèses de conception aux exigences aéronautiques doit être établie : le seuil de 25,7 V est un critère AeroVolt, pas une certification.
+
+## 4. Phase active : exploiter la puissance de MATLAB
+
+### 4.1 Architecture et bilan énergétique
+
+Consolider l'avion de référence et les exigences de mission : demande à l'arbre, charges essentielles/non essentielles, profils de puissance, SOC, réserve, tension minimale et continuité de service. Comparer DC, AC et mixte avec les mêmes conditions et les mêmes services. Ne pas confondre économie d'énergie et délestage involontaire.
+
+Documenter les bus, sources, chemins aller/retour, convertisseurs, charges, flux de puissance, pertes et modes de fonctionnement. Vérifier la conservation de l'énergie et les unités. Séparer hypothèses, valeurs issues de datasheets et résultats calculés.
+
+### 4.2 Dimensionnement électrique et appareillage
+
+Dimensionner selon les besoins démontrés :
+
+- Batteries, BMS fonctionnel, convertisseurs, machines, bus, capacités et inductances de ligne.
+- Conducteurs, sections, chute de tension, courant admissible, pertes, masse, contraintes thermiques et diélectriques ; tenir compte des conditions d'installation, altitude et température.
+- Contacteurs, relais de commande et de protection, fusibles, disjoncteurs DC et dispositifs statiques ou hybrides si pertinents. Distinguer commande, protection, interruption de défaut et isolement de maintenance.
+- Précharge, décharge, capteurs, alimentation des commandes et retours d'état, selon la topologie retenue.
+- Courants de défaut et contributions des batteries, convertisseurs et capacités ; coordination des protections, déclenchement, isolement de la zone et continuité des services nécessaires.
+
+Un sectionneur ne remplace pas un organe de coupure de défaut. Un contacteur nominal n'est pas automatiquement capable d'interrompre un court-circuit DC. Vérifier pouvoir de coupure, tension, courant, énergie, tenue transitoire, temporisations et environnement avant de choisir une référence réelle. Si les données physiques ne sont pas disponibles, conserver un modèle paramétrique et indiquer les limites plutôt que d'inventer un équipement qualifié.
+
+### 4.3 Modélisation et contrôle
+
+Privilégier les blocs natifs Simscape Electrical et les modèles physiques dont le niveau de fidélité est adapté à la question. Utiliser des modèles moyennés pour les missions longues et des fenêtres transitoires détaillées quand nécessaire. Vérifier solveurs, initialisations, pas, sensibilités et convergence. Préserver la traçabilité des configurations et scripts de construction.
+
+Utiliser les outils MATLAB disponibles selon le besoin : linéarisation, représentation d'état, analyse fréquentielle, commande robuste, optimisation, balayages paramétriques, Simulink Test ou équivalent, Fuzzy Logic et MPC si leur valeur est démontrée. Vérifier les licences et fonctions disponibles sous R2024a. Une commande plus complexe doit battre un témoin équitable sur des métriques pertinentes, sans dégrader la sûreté ni la stabilité. Ne jamais imposer l'IA si une solution déterministe plus simple satisfait le besoin.
+
+### 4.4 Stateflow : intelligence fonctionnelle, pas un chantier PLC
+
+Si nécessaire, introduire ou consolider une logique d'états dans le modèle existant. Examiner d'abord les commandes déjà implémentées. Une architecture possible couvre :
+- Initialisation, autodiagnostic, autorisations, précharge et mise sous tension si requis par le circuit.
+- Fonctionnement nominal, gestion de l'énergie et des réserves, limites tension/SOC/température.
+- Détection et gestion des indisponibilités, isolation, transfert des sources, reconfiguration/délestage justifiés et modes dégradés.
+- Retours d'état, interverrouillages, temporisations maximales et comportement en cas de capteur invalide ou de perte de supervision.
+
+Garder les boucles rapides et protections critiques indépendantes de la supervision ; un ordre logiciel ne doit jamais masquer une protection. Distinguer la simulation fonctionnelle d'un calculateur et sa réalisation matérielle. Ne pas développer Ladder, SCL, CODESYS, TIA Portal ou firmware pour satisfaire artificiellement cet objectif. Ne pas promettre de qualification avionique.
+
+### 4.5 Vérification et validation
+
+Maintenir une matrice exigence → modèle → essai → métrique → seuil justifié → résultat → preuve → statut. Tester nominal, limites de mission et défaillances pertinentes : faibles tensions/SOC, perte de source, perte de réserve, défaut de départ, asymétrie, pertes de mesures/commande selon l'architecture. Définir l'état sûr et les services nécessaires pour chaque scénario ; ne pas supposer qu'une coupure générale est sûre en vol.
+
+Métriques : énergie source à service égal, énergie mécanique servie/non servie, tensions min/max par zone, courants et contraintes, temps de récupération/isolement/transfert, continuité essentielle, rendement, réserve, masse, stabilité et sensibilité. Distinguer les résultats de simulation des mesures matérielles. Documenter les incertitudes, limites, anomalies solveur et tests non exécutés.
+
+## 5. Ordre de reprise conseillé pour Codex
+
+1. Lire le dépôt et les documents listés, examiner les scripts, les paramètres et les résultats existants ; identifier ce qui est réellement terminé, partiel ou ouvert.
+2. Reproduire le témoin R2024a avant de le modifier. Depuis la racine :
+   
+   ```matlab
+   addpath('tests')
+   run_aerovolt_integrated
+   run_aerovolt_comparable_mission
+   ```
+   
+   Utiliser les commandes spécialisées documentées dans les études tension/réserve, contacteur et raffinement quand pertinentes. Vérifier temps de calcul, dépendances et fichiers de sortie ; conserver les preuves de référence.
+3. Choisir la prochaine lacune critique d'architecture et définir un protocole quantitatif. Priorités candidates : contraintes de commutation/protection non résolues, comparaison à masse et service cohérents, faible SOC, puis comparaison contrôleur local/adaptatif/Sugeno si utile. L'ordre précis dépend de l'état réel du dépôt ; ne pas refaire un essai déjà résolu.
+4. Implémenter la modification minimale dans le modèle et/ou les scripts existants. Éviter une réécriture complète ; préserver le modèle intégré et les bancs comparatifs.
+5. Exécuter les essais, comparer au témoin, examiner écarts et limites, corriger puis rejouer. Ne pas masquer un avertissement pour déclarer un test réussi.
+6. Mettre à jour le document technique concerné et le journal de reprise ci-dessous avec les commandes réellement exécutées, métriques, chemins des preuves et prochaine action. En l'absence de MATLAB, déclarer explicitement l'impossibilité d'exécution ; ne pas remplacer une preuve Simscape par un résultat inventé.
+
+## 6. Référentiels et démarche sécurité
+
+Établir une matrice d'applicabilité selon le type d'avion, la base de certification envisagée et les fonctions. Vérifier éditions et textes primaires avant d'en tirer des valeurs. Pistes à instruire : EASA SC E-19, CS-23 ou CS-25 selon le cas, SAE AS50881 (câblage), ARP4754B/ARP4761A (développement et sûreté), RTCA DO-160 (environnement), IEC 60617 (symboles) et principes électrotechniques IEC pertinents. Les normes d'installations terrestres ne remplacent pas les exigences aéronautiques. Ne pas revendiquer de conformité ou certification sans preuve et périmètre appropriés.
+
+Analyser les défaillances (AMDEC/FTA selon le besoin), la propagation et les fonctions essentielles ; justifier les protections et la redondance par la sécurité et la performance, non par leur seule présence.
+
+## 7. Gate de passage vers AutoCAD Electrical
+
+**Ne pas lancer cette phase avant la fin de la conception MATLAB et la validation explicite du porteur de projet.** Préparer uniquement les données nécessaires au fil du travail MATLAB, sans créer de chantier CAO parallèle.
+
+Avant le passage, vérifier :
+- Exigences et trois axes du challenge couverts ; architecture de référence retenue et justifiée par comparaison.
+- Modèle intégré reproductible, dimensionnement et fonctionnement nominal documentés.
+- Logique de supervision utile intégrée/validée ; protections locales définies et coordonnées.
+- Scénarios et critères d'acceptation vérifiés ; limitations résiduelles identifiées et acceptées pour le niveau d'étude.
+- Caractéristiques des composants, liaisons, signaux, retours électriques, interfaces et notes de calcul suffisamment définis pour dessiner sans inventer.
+
+Le passage de phase est une décision d'ingénierie, pas une simple date ni la présence d'un fichier SLX.
+
+## 8. Phase ultérieure : transposition dans AutoCAD Electrical 2024
+
+AutoCAD Electrical documentera fidèlement l'architecture validée dans MATLAB. Ce n'est pas une migration de l'algorithme Stateflow, ni un moteur de simulation, ni un remplacement des notes de calcul. Aucun export automatique intégral SLX → DWG n'est supposé.
+
+Le dossier CAO visera, selon le périmètre final :
+- Architecture générale, schémas unifilaires et multifilaires de puissance, stockage, distribution et charges.
+- Appareillage réellement justifié, conducteurs, retours et liaisons de référence, connecteurs, borniers et repérage.
+- Schémas de commande électrique pertinents : alimentations, bobines, relais d'interface, retours d'état, capteurs et chaînes de déclenchement indépendantes si nécessaires.
+- Représentation du ou des calculateurs par interfaces électriques (alimentation, E/S, communication, broches et signaux justifiés). La logique interne reste documentée dans Stateflow/Simulink ; ne pas inventer une carte électronique ni programmer un automate.
+- Carnet de câbles, nomenclature, références croisées et cartouches, révisions et notes de calcul associées.
+
+Créer un référentiel commun d'équipements et de liaisons : ID stable, chemin Simulink, fonction, tension/courant, paramètres, référence/source, statut de validation, connexions et signaux, plan AutoCAD futur. Choisir un format simple versionné (CSV/table ou dictionnaire MATLAB exportable), sans refondre inutilement les données existantes. Toute modification de topologie pendant la CAO doit retourner dans la boucle de validation MATLAB et être approuvée avant de figer les plans.
+
+## 9. Méthode de travail : loop engineering et prémortem
+
+Avant chaque changement significatif : expliciter hypothèse, exigence, risque principal et critère de réussite ; challenger la solution par premiers principes et une comparaison équitable. Procéder par boucle concevoir → simuler → mesurer → critiquer → corriger → rejouer → documenter. Utiliser des revues indépendantes ou agents spécialisés si réellement disponibles ; ne pas prétendre qu'une revue indépendante a eu lieu si ce n'est pas le cas.
+
+Préserver les travaux antérieurs, les fichiers de référence et les résultats reproductibles. Les versions majeures de modèle et résultats doivent rester traçables. Ne jamais publier de chiffres non vérifiés, ni modifier le caractère privé du dépôt. Respecter les licences des références et l'attribution de l'IA.
+
+Prémortem : risques principaux = dérive du périmètre, complexité de commande inutile, conclusions à service inégal, artefacts numériques, protection insuffisamment modélisée et désynchronisation future CAO/modèle. Toute proposition doit expliquer comment elle réduit au moins un besoin ou risque démontré.
+
+## 10. Journal de reprise (à maintenir)
+
+### 2026-12-01 — Décision de cadrage
+
+- Le porteur de projet confirme : priorité à MATLAB/Simulink/Simscape Electrical et Stateflow si nécessaire ; focalisation sur architecture électrique et énergétique. AutoCAD après conception et validation MATLAB. PLC/firmware différés.
+- Ce document est ajouté comme consigne de reprise à la racine. Aucun modèle, script, résultat ou document technique existant n'est modifié par cette décision.
+- État documentaire : voir section 3 et les études existantes. Le modèle SLX binaire n'a pas été ouvert ni exécuté lors de la rédaction de ce fichier.
+- Prochaine session : inspecter l'état réel du dépôt/local, reproduire le témoin, identifier la lacune critique et engager une boucle de validation MATLAB ; ne pas commencer AutoCAD.
+
+Pour chaque session ultérieure, ajouter : date, commit/modèles concernés, objectif, modifications, commandes et environnement, résultats avec preuves, limites/blockers, prochaine action, décision éventuelle de périmètre.
+
+**Principe directeur : MATLAB démontre le comportement du système ; les calculs justifient son dimensionnement ; AutoCAD Electrical documentera comment l'architecture validée est électriquement construite et interconnectée.**
