@@ -1,6 +1,6 @@
 function report = run_aerovolt_drive_points(campaign)
 arguments
-    campaign (1,1) string {mustBeMember(campaign,["baseline","voltage","attribution","reserve"])} = "baseline"
+    campaign (1,1) string {mustBeMember(campaign,["baseline","voltage","attribution","reserve","reserve_low_soc"])} = "baseline"
 end
 % Compare DC, fixed-frequency AC and mixed feeders at an identical shaft.
 root = fileparts(mfilename('fullpath'));
@@ -60,16 +60,24 @@ if campaign=="attribution"
     scenario = ["crossed";"crossed";"crossed";"crossed";"spwm_ceiling";"spwm_ceiling"];
 end
 resistanceScale = ones(numel(topology),1);
-if campaign=="reserve"
-    [kind,charge] = ndgrid(1:3,[.25 .22]);
+if campaign=="reserve" || campaign=="reserve_low_soc"
+    socGrid = [.25 .22];
+    resistanceFactors = 1;
+    if campaign=="reserve_low_soc"
+        % 20% exactly is a mission supervisor edge, outside this bench.
+        socGrid = [.22 .215 .21 .201];
+        resistanceFactors = [1 1.1];
+    end
+    [kind,charge,factor] = ndgrid(1:3,socGrid,resistanceFactors);
     topology = kinds(kind(:));
-    acNominalV = repmat([NaN;600;600],2,1);
+    ratings = [NaN;600;600];
+    acNominalV = ratings(kind(:));
     rectifierV = acNominalV;
     target = 65000*ones(numel(kind),1);
     soc = charge(:);
     scenario = repmat("shared_pack_cruise",numel(kind),1);
-    % For equal per-channel current, 10R gives the drop of a common R at 10I.
-    resistanceScale = 10*ones(numel(kind),1);
+    % At equal channel current, 10R gives the drop of a common R at 10I.
+    resistanceScale = 10*factor(:);
 end
 t = (drive.averageStartSec:1e-5:drive.averageEndSec).';
 phaseRms = NaN(numel(topology),2);
@@ -202,10 +210,16 @@ elseif campaign=="attribution"
         {'rectifier_rating_LL_V','sending_LL_rms_V','receiving_LL_rms_V'});
     writetable(report,fullfile(root,'results','aerovolt_voltage_attribution.csv'));
 else
-    assert(height(report)==6,'Incomplete shared-pack voltage witness.');
     report = addvars(report,pack.mainResistanceOhm*resistanceScale, ...
         'NewVariableNames',{'equivalent_pack_ohm'});
-    writetable(report,fullfile(root,'results','aerovolt_voltage_reserve_bench.csv'));
+    if campaign=="reserve"
+        assert(height(report)==6,'Incomplete shared-pack voltage witness.');
+        output = 'aerovolt_voltage_reserve_bench.csv';
+    else
+        assert(height(report)==24,'Incomplete low-SOC shared-pack sweep.');
+        output = 'aerovolt_voltage_low_soc_bench.csv';
+    end
+    writetable(report,fullfile(root,'results',output));
 end
 disp(report(:,{'topology','scenario','shaft_request_W','shaft_W','drive_link_mean_V', ...
     'distribution_loss_W','balance_residual_W','service_met'}));
