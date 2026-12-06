@@ -1,5 +1,32 @@
 # AGENTS.md — AeroVolt : cadrage et reprise de travail
 
+## Référentiel commun obligatoire — ingénierie assistée par IA (6 décembre 2026)
+
+Cette règle permanente s'applique à toute contribution humaine ou agentique : recherche, calcul, modélisation, code, simulation, CAO, intégration et documentation. Elle complète les exigences spécifiques du projet sans élargir son périmètre ni autoriser à franchir ses jalons existants. L'IA accélère l'exécution ; le jugement d'ingénierie, les arbitrages et l'acceptation des risques restent sous la responsabilité du porteur de projet.
+
+### Six compétences à exercer explicitement
+
+1. **Cadrage du problème (Problem Framing)** — définir le besoin réel, les fonctions, le domaine de fonctionnement, les interfaces, les exigences et les critères d'acceptation avant de choisir une solution. Identifier ce qui est hors périmètre.
+2. **Périmètre et compromis (Scoping and Tradeoffs)** — comparer les alternatives au même service et sous les mêmes contraintes ; quantifier les compromis pertinents (performance, énergie, masse, coûts, délais, sécurité, fabricabilité et complexité). Justifier le témoin et le choix ; indiquer ce qui pourrait inverser la décision.
+3. **Intuition physique (Physical Intuition)** — établir les ordres de grandeur, dimensions et unités, bilans, limites physiques et cas limites ; confronter les sorties du solveur aux calculs indépendants et aux lois de conservation. Une sortie plausible n'est pas une preuve.
+4. **Pensée systémique (Systems Thinking)** — décomposer en sous-systèmes avec interfaces explicites, vérifier interactions, couplages, rétroactions, propagation des défauts et comportement global. Un sous-système validé isolément ne valide pas l'ensemble.
+5. **Jugement de modélisation (Modeling Judgment)** — choisir la fidélité adaptée à la question, expliciter hypothèses, phénomènes inclus/exclus, paramètres et incertitudes ; vérifier convergence, sensibilité, domaine de validité et compatibilité des outils. Distinguer un modèle idéal d'un composant réel ; ne pas utiliser un modèle hors de son domaine démontré.
+6. **Processus d'ingénierie (Engineering Workflows)** — appliquer la chaîne exigences → modélisation → conception → vérification et validation → intégration/déploiement, avec retour vers les phases précédentes si une preuve manque. Vérifier que la réalisation correspond effectivement à la configuration conçue et testée.
+
+### Boucle d'exécution et preuves obligatoires
+
+- Avant modification : lire l'état Git et les exigences actives, identifier le témoin versionné, fixer l'hypothèse, les métriques, unités, conditions de comparaison, seuils justifiés et tests de réfutation. Effectuer un prémortem pour les décisions significatives.
+- Pendant : procéder par incréments réversibles, privilégier une solution de référence simple, vérifier les équations et dépendances avant exécution ; conserver les preuves brutes et distinguer données de réglage et de validation. Vérifier nominal, limites, incertitudes et défauts pertinents. Employer la fidélité nécessaire, pas la complexité maximale.
+- Après : inspecter les résultats et avertissements, comparer au témoin, rechercher la meilleure objection et les contre-exemples, corriger et rejouer les tests affectés et de non-régression. Ne pas déplacer les seuils après observation pour obtenir artificiellement un succès.
+- Traçabilité minimale : identifiant d'exigence → hypothèse → modèle/version et configuration → essai/commande → métrique et seuil → résultat → chemin de preuve → statut (PASS, FAIL, BLOCKED, NOT RUN) → limites et décision. Enregistrer l'environnement, les versions, entrées, paramètres, unités, incertitudes et logs nécessaires à la reproduction. Séparer calcul analytique, résultat simulé, compilation, mesure physique et cible.
+- Revue agentique : répartir, lorsque des agents sont réellement disponibles, les rôles de cadrage/architecture, modélisation/implémentation, vérification indépendante, critique scientifique/sûreté et intégration. Le vérificateur contrôle les preuves et non seulement le récit du concepteur ; l'intégrateur réconcilie les divergences. Si la revue est auto-effectuée, le déclarer ; ne jamais inventer d'agents, d'essais, de mesures, de citations ou de consensus.
+- Jalon de passage : aucune validation déclarée, fabrication, CAO détaillée, intégration matérielle ou mise en service hors des jalons autorisés. Une exigence critique échouée, bloquée ou non testée ne peut être déclarée satisfaite. Une limitation résiduelle n'est acceptable que dans un domaine explicitement borné et avec l'accord requis du porteur. Vérifier à nouveau les interfaces et la conformité de la configuration lors du passage entre outils et vers le matériel.
+- Si un outil ou un équipement est inaccessible, documenter le blocage et les essais non exécutés ; ne pas substituer une affirmation à une preuve. Ne jamais publier ou engager de coût, d'action irréversible ou de changement majeur de périmètre sans autorisation explicite.
+
+À chaque livraison, présenter ce qui a été vérifié, les résultats reproductibles, les anomalies ouvertes, les décisions et le prochain test le plus discriminant. Appliquer la boucle concevoir → tester → critiquer → corriger → retester → documenter jusqu'à satisfaction démontrée des critères ou déclaration explicite d'un blocage. Ne pas confondre vitesse d'exécution et qualité de validation.
+
+Source d'inspiration : MathWorks, [6 Engineering Skills That AI Won't Replace](https://www.mathworks.com/videos/6-engineering-skills-that-ai-won-t-replace-1791270005482.html), 6 octobre 2026. Les prescriptions opérationnelles et les jalons ci-dessus constituent notre adaptation au travail agentique, et non une norme ou une certification MathWorks.
+
 **Décision du porteur de projet : 1er décembre 2026.**  
 **Phase active : MATLAB-first — architecture électrique et énergétique.**  
 **Phase ultérieure : AutoCAD Electrical 2024, uniquement après validation de la conception sous MATLAB.**
