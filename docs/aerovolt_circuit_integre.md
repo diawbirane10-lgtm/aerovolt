@@ -2,7 +2,7 @@
 
 ## Schéma unifilaire et fiche technique
 
-Le [folio AEROVOLT-EL-01](../design/qelectrotech/AEROVOLT-EL-01_Unifilaire.qet), éditable dans QElectroTech 0.200.1, représente le réseau DC du modèle intégré. Il comprend 28 symboles et 27 conducteurs. Les retours électriques, les commandes et le détail des protections sont simplifiés sur ce folio fonctionnel. La [fiche technique en français](AeroVolt_Fiche_technique_FR.pdf) présente le cahier des charges du sujet 200, le choix de combiner les trois options, les résultats de simulation et une proposition d’essai temps réel.
+Le [folio AEROVOLT-EL-01](../design/qelectrotech/AEROVOLT-EL-01_Unifilaire.qet), éditable dans QElectroTech 0.200.1, représente le réseau DC du modèle intégré. Il comprend 28 symboles et 27 conducteurs. Les retours électriques, les commandes et le détail des protections sont simplifiés sur ce folio fonctionnel. La [fiche technique en français](AeroVolt_Fiche_Technique_Birane_Diaw.pdf) présente le cahier des charges du sujet 200, le choix de combiner les trois options, les résultats de simulation et une proposition d’essai temps réel.
 
 ## Un fichier et trois sous-systèmes
 
