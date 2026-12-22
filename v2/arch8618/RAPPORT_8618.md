@@ -67,13 +67,24 @@ Le trajet normal reste **100 % sur batterie, groupe arrêté**. Le groupe a 4 en
 - La plaque froide est un échange vers un liquide à température fixe : pompe, échangeur et leur consommation ne sont pas modélisés.
 - La règle opérationnelle de réserve pour un avion électrique reste à confirmer dans les textes officiels ; 30 min est notre choix.
 - Attente et vent : air calme ou vent constant, sans rafale ni remise de gaz. Panne d'onduleur et feu de batterie : NOT RUN.
-- H3 (DC, AC ou mixte) n'a pas été rejouée pour cette architecture.
+- **H3 — comparaison quantitative AC / DC / hybride AC/DC : NON VALIDÉE pour l'architecture 8 618 kg.** Les comparaisons centralisée / zonale distribuée / HVDC multicanal portent sur la topologie de distribution et ne démontrent pas la supériorité du DC sur l'AC ou l'hybride. Le rapport indique que H3 n'a pas été rejouée pour cette architecture ; les éventuels résultats antérieurs doivent être retrouvés et audités avant toute réutilisation. Ne pas déclarer l'option de comparaison AC/DC du sujet MathWorks #200 achevée.
+
+### Reprise H3 — protocole à exécuter (NOT RUN)
+
+- Point de départ : architecture 8 618 kg, mission 100 km, quatre packs 214s10p (301 kWh), groupe de secours 300 kW, modèle `aerovolt_8618.slx`, MATLAB R2024a. Conserver les résultats existants comme référence DC, sans les extrapoler aux variantes AC et hybrides.
+- Définir trois variantes comparables : distribution AC, DC et hybride AC/DC. Documenter tensions, fréquence AC, interfaces de conversion, câblage, protections, redondance et hypothèses de masse/rendement. Distinguer choix du type de distribution et choix topologique.
+- Fixer avant simulation les mêmes exigences de mission, charges utiles et auxiliaires, profil de vol, réserve, environnement thermique et objectifs de continuité de service. Autoriser un dimensionnement propre à chaque variante ; documenter tout écart de masse ou de faisabilité. Ne pas imposer une masse identique en masquant les écarts de composants.
+- Quantifier pour chaque variante : masse installée (kg), énergie consommée (kWh), pertes par sous-système (kWh), rendement sur mission (% avec frontière explicitée), SOC final (%), température maximale (°C), qualité de tension/fréquence selon le réseau et énergie non servie (kWh). Comparer également les défauts équivalents et le temps de rétablissement (ms).
+- Vérifier bilans énergétiques, cohérence des unités, convergence numérique, sensibilités aux hypothèses et cas limites. Reprendre les critères applicables de [CRITERES.md](CRITERES.md) ; définir les critères spécifiques AC avant les essais.
+- Livrables attendus : modèles et scripts reproductibles, paramètres sourcés, matrice de scénarios, CSV des résultats, tableau comparatif et justification du choix final. Statut H3 : NOT RUN pour la configuration actuelle jusqu'à production et revue de ces preuves. Aucun résultat AC ou hybride n'est revendiqué ici.
+- Décision ouverte : conserver ou réviser le choix HVDC selon les résultats. Cette étape ne constitue ni validation matérielle ni certification aéronautique.
 
 ## Suite proposée
 
 1. Bilan de masse de la cellule d'avion : c'est lui qui décide entre 13 et 19 passagers.
 2. Choix de cellule selon la durée de vie, pas seulement la masse.
-3. Relecture humaine, traduction en anglais, vidéo de 3 à 5 min.
+3. Exécuter H3 selon le protocole ci-dessus avant de conclure sur le choix AC/DC/hybride.
+4. Relecture humaine, traduction en anglais, vidéo de 3 à 5 min.
 
 ## Sources
 
