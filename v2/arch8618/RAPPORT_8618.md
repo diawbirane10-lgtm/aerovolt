@@ -98,6 +98,48 @@ La topologie (centralisée, zonale distribuée, multicanal) et la nature de dist
 
 **Livrables :** manifeste des neuf configurations avec statut et provenance, modèles/scripts R2024a, matrice d'exigences et scénarios, résultats CSV, comparaison multicritère (masse, énergie, pertes, thermique, stabilité, continuité), analyse des interactions et décision argumentée. Tester la sensibilité aux pondérations si un score agrégé est utilisé. Le choix HVDC multicanal reste révisable. Aucun nouveau résultat n'est revendiqué par cette extension documentaire.
 
+### H3 — cahier d'exécution détaillé et maîtrise du périmètre (22/12/2026, NOT RUN)
+
+Source primaire : [MathWorks Project #200, Electrification of Aircraft](https://github.com/mathworks/MATLAB-Simulink-Challenge-Project-Hub/blob/main/projects/Electrification%20of%20Aircraft/README.md), blob c624788174f9a3510a561f1148578d7e52f239d2 consulté le 22/12/2026. Le sujet propose de partir d'un modèle d'avion électrique MATLAB/Simulink/Simscape existant, d'étudier stockage (masse, taille, rendement), distribution AC/DC/mixte ou charges détaillées, de calculer rendement et puissance pour plusieurs vols typiques et de formuler des recommandations chiffrées pour individus, industrie et gouvernement. Les travaux avancés proposent de combiner les options, de paramétrer capacités passagers et lieux géographiques, et de construire une référence conventionnelle de propulsion ou d'actionnement. AeroVolt combine les trois options ; cela n'impose pas de modéliser toutes les technologies de stockage ni toutes les charges proposées. La matrice neuf configurations, les défauts, les seuils internes et le HIL ne sont pas des exigences explicites du sujet #200.
+
+**Périmètre :** énergie électrique embarquée, conversion, distribution, propulsion et charges essentielles ; modèle de vol suffisant pour déterminer la demande. Pas de conception aérodynamique/structurelle complète, certification, IA embarquée ou développement de pile à combustible sans décision motivée. Le groupe de secours est une variante hybride interne ; conserver une référence tout électrique et comptabiliser séparément énergie batterie, carburant et émissions si étudiées. Ne pas qualifier le système de zéro émission sur la seule base du trajet nominal. Vérifier et documenter le lien avec les modèles de référence MathWorks et les modifications réellement réalisées ; ne pas inventer une filiation.
+
+#### Registre des essais à exécuter
+
+| ID | Essai et méthode | Preuve / critère |
+|---|---|---|
+| H3-01 | Inventaire des modèles, scripts, toolboxes R2024a, versions, paramètres et résultats anciens H3 ; figer SHA et environnement | manifeste, dépendances, procédure de reproduction ; anciens résultats non transférés sans preuve |
+| H3-02 | Rejouer référence S0–S13, variantes S6b/S9b/S9c et R0/R1 ; comparer aux CSV archivés | écarts et tolérances préfixées ; critères CRITERES.md ; aucun PASS automatique |
+| H3-03 | Audit S4 : arrivée, posé, énergie servie, pente, SOC ; vérifier unités et dénominateurs de tous les indicateurs | tests unitaires sur traces, corriger indicateurs puis rejouer ; conserver avant/après |
+| H3-04 | Bilan masse et volume : cellules, intégration, convertisseurs, câbles, protections, refroidissement, groupe/carburant, charges et cellule avion | kg, L ou m³, hypothèses sourcées ; M1/M1b ; 19 passagers conditionnels, pas de structure validée |
+| H3-05 | Bilan énergétique par phase : sol, montée, croisière, descente, attente ; énergie batterie, carburant, propulsion, auxiliaires et pertes | kW/kWh, frontières, résidu énergétique et tolérance fixée avant essai ; S0/S1 |
+| H3-06 | Modèles de stockage : OCV/SOC, résistance DC, courant, température, vieillissement en sensibilité ; comparer données SA88 et hypothèses | courbes, limites M6/M7, incertitudes ; pas de durée de vie validée |
+| H3-07 | Modèles charges : propulsion couple/vitesse/rendement et auxiliaires critiques/non critiques, transitoires de demande | profils et cartes sourcés, bilan puissance, énergie non servie ; ne pas prétendre modéliser toutes les charges |
+| H3-08 | Définir variantes AC/DC/hybride multicanal : tensions, fréquence, mise à la terre, interfaces, pertes, isolation, redondance et dimensionnement | schémas, nomenclature, paramètres et justification ; revue faisabilité avant simulation |
+| H3-09 | Comparaison nominale des trois variantes multicanal puis des neuf cellules faisables | même service et contraintes ; masse, volume, rendement, énergie, SOC, température ; publier échecs |
+| H3-10 | Plusieurs vols typiques : référence 100 km, trajet plus court et trajet plus long dans domaine admissible ; profils et réserve préfixés, pas de distance choisie après résultats | puissance crête/moyenne, énergie par phase, kWh/passager-km si occupation explicite, faisabilité et limites |
+| H3-11 | Variation charge utile, capacités passagers et environnement géographique (altitude, température, vent) | scénarios sourcés et paramétrés ; travail avancé, priorité après H3-10 |
+| H3-12 | Transitoires de charge, démarrage/arrêt groupe, transitions de mode et saturation convertisseurs | traces temporelles, temps de réponse, énergie non servie, marges ; délais physiques distincts des fenêtres accélérées |
+| H3-13 | Perte de chaque source/canal, perte de deux canaux, défaut en montée/croisière, groupe indisponible, défaut onduleur | matrice de défauts fonctionnellement équivalents, S2–S6 et critères applicables ; défaut onduleur NOT RUN |
+| H3-14 | Courts-circuits et isolement : DC et AC selon protections adaptées, propagation et sélectivité | courant crête, énergie de défaut, temps de coupure, tension/fréquence saines ; coupure imposée ≠ validation de disjoncteur ; modèles commutés si nécessaire |
+| H3-15 | Qualité de puissance et stabilité : points de fonctionnement, linéarisation, saturation, échelons ; AC fréquence/RMS/THD si modèle commuté ; DC ondulation si résolue | pôles, marges, traces ; S11/S12 pour référence, seuils AC à fixer avant calcul ; pas de THD déduite d'un modèle moyenné |
+| H3-16 | Thermique : rejouer S10/S6b/S13, modéliser pompe/échangeur et consommation, sensibilité température liquide et débit | T max, énergie refroidissement, marge thermique ; S13 reste FAIL jusqu'à preuve contraire |
+| H3-17 | Cas combinés vent, température, résistance, perte de canal, secours indisponible ; pire instant de panne et choix terrain | SOC, T, pente, posé, énergie non servie ; distinguer exigences et stress exploratoires |
+| H3-18 | Robustesse : R1 puis sensibilités communes aux variantes et incertitudes propres ; graines fixées, distributions justifiées, convergence | taux de réussite conditionnel et intervalles, pas de probabilité de sécurité aéronautique |
+| H3-19 | Vérification numérique : pas solveur, tolérances, convergence, conservation, non-régression et comparaison analytique simple | journaux et tests automatisés ; aucune valeur inventée en cas d'échec d'exécution |
+| H3-20 | Référence conventionnelle de propulsion ou actionnement si faisable, même service rendu | comparaison énergie/masse avec frontières explicites ; travail avancé, non bloquant pour H3 de base |
+| H3-21 | Synthèse multicritère et recommandations aux passagers, industrie, gouvernement | résultats quantifiés, hypothèses, compromis et limites ; pas de recommandation politique non étayée |
+| H3-22 | Traçabilité GenAI : contributions significatives, propositions rejetées, vérification humaine et numérique, reproductibilité | journal et exemples reliés aux commits/tests ; vérifier séparément règlement général du challenge avant soumission |
+| H3-23 | SIL puis HIL ciblé si modèle consolidé et plateforme disponible | interfaces, pas temps réel, latence, critères et rapport ; hors exigence explicite #200, aucune validation matérielle revendiquée |
+
+#### Jalons et règles de décision
+
+- G-H3a : H3-01 à 07 et 19 pour la référence. Si reproduction échoue, isoler l'écart et ne pas lancer une comparaison prétendument validée. Les défauts déjà connus restent ouverts.
+- G-H3b : H3-08 à 10, 12 à 19 pour les trois variantes multicanal. Priorité à la comparaison quantitative demandée par le sujet, avant extension à neuf variantes. Fixer critères spécifiques AC et hybrides, tolérances numériques, profils supplémentaires et paramètres avant calcul dans un fichier daté ; aucune valeur arbitraire présentée comme norme.
+- G-H3c : étendre H3-09 aux neuf cellules faisables, H3-11 et H3-20 selon ressources, puis H3-21/22. H3-23 après consolidation, sans bloquer les résultats numériques exigés par MathWorks. Si délai ou complexité augmente, réduire les extensions avancées avant de sacrifier la comparaison de distribution et les profils de vol.
+- Pour chaque essai : ID, exigence source (MathWorks / interne / avancé), configuration, hypothèses, version modèle, script, données d'entrée, seuil préfixé, résultat avec unité, PASS/FAIL/NOT RUN/BLOCKED, preuve CSV/figure/log, limites et action corrective. Ne pas modifier rétroactivement les critères ; dater toute révision et conserver le résultat initial. Toute nouvelle architecture ou extension hors périmètre doit être motivée et approuvée si elle change le projet.
+- Livrables à créer pendant l'exécution : manifeste de reproduction, registre des exigences et tests, paramètres communs/propres, scripts MATLAB R2024a, modèles Simulink/Simscape, résultats CSV, figures et rapport comparatif. Ne pas déclarer les fichiers créés avant leur existence. Le rapport final doit distinguer calcul, simulation et mesure.
+
 ## Suite proposée
 
 1. Bilan de masse de la cellule d'avion : c'est lui qui décide entre 13 et 19 passagers.
