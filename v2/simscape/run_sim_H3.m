@@ -21,7 +21,7 @@ base = zeros(1,3); slope = 0;
 for k = 1:3
     base(k) = mission(m.total); if k==1, slope = (mission(m.total+200)-base(1))/200; end
 end
-rng(7); n = 4000; u = @(lo,hi) lo+(hi-lo)*rand(n,1); PkW = 4*m.ratingW/1e3;
+rng('default'); rng(7); n = 4000; u = @(lo,hi) lo+(hi-lo)*rand(n,1); PkW = 4*m.ratingW/1e3;
 prot = [u(8,30) u(3,10) u(5,18)]*4; inv = PkW./u(10,25); rec = PkW./u(12,30); conv = [zeros(n,1) inv+rec .5*(inv+rec)];
 sh = base(1); z = cell(1,2);
 for c = 1:2                                                 % 1: averaged-block losses only, 2: plus load-proportional converter loss

@@ -25,5 +25,7 @@ q.tSup = 1;                                               % supervisor step: 1 s
 q.h0 = 0; q.x0 = 0;                                       % initial flight state (fault window starts in flight)
 q.law = 0; q.mpcFail = 1e9; q.etaDrive2 = p.etaDrive; q.Tlim = 60; q.cellCap = q.heatCap;
 q.ageQ = ones(1,4); q.ageR = ones(1,4);                  % pack ageing: capacity and resistance factors
+q.hc = 1800; q.vc = 75; q.gc = 6; q.wind = 0; q.turn = 0; q.hold = 0;   % cruise altitude, speed, climb rate, headwind, reserve hold (s)
+q.tShort = 1e6*ones(1,4); q.Pgen = 0; q.tGen = 45; q.Vgen = 800; q.Vform = 720; q.UA = 1e-3; q.Tcool = 303.15; q.T0 = 303.15; q.Imax = p.cell.Imax;   % options of the 8 618 kg model
 q.bench = 0; q.uBench = q.u0; q.stepW = 0;               % bench = 1 freezes the aircraft (H2)
 end

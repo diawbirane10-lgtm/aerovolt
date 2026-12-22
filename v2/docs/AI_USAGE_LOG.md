@@ -18,7 +18,15 @@ Tool: Claude (Anthropic), run as a coding agent on the student's PC. Human role:
 | Fault window | 5 % settling time | Gave a false failure in climb: live channels were already at their limit, so the reference step was almost zero. Metric floor added, flights repeated | Power traces before and after the fault |
 | Aged pack | New criterion A5 written before the flights, to give the MPC a fair chance | The MPC loses again (-0.40 point) | Same flight with the simple rule |
 | Diagram layout | Blocks overlapped | Rearranged by script | Flight repeated: same final charge to every digit |
-| Literature | Web and GitHub search | Found patent US 12006048 on dual-fed motors: the topology is not claimed as new | Links in VEILLE_CONCURRENTS.md |
+| Literature | Web and GitHub search | Found patent US 12006048 on dual-fed motors: the topology is not claimed as new | Patent text |
+| 8,618 kg architecture | Swept cells, wing, speed and generator size at fixed take-off mass | With the repository wing NO design passed (best 4,377 kg against 4,400). The threshold was kept; the wing was then aligned with a real 19-seat aircraft whose empty mass is also quoted against us | Public data sheets, 1 s time step check |
+| Reserve hold | Computed the 30 min hold | First version flew at 50 m/s, too close to stall. Minimum raised to 60 m/s, which penalises the design | Stall speed estimate |
+| First sizing script | Second-by-second loops | More than 10 min without a result; rewritten in vector form: 9 s | Same equations, checked at 1 s |
+| Fast windows | Settling time | False failure (1,001 ms): the flight law changed the demand 1 s after the fault. Repeated at constant demand, as in the first study | Time traces |
+| Generator rectifier | Voltage droop and power limit | Poles showed poor damping (-16 1/s) on a channel without pack: FAILED. Bus-forming set point added | Poles and full rerun |
+| Headwind | Flight law | 'Nearest field' in kilometres failed (9.0 %). The law now compares flight times | Same case repeated, plus the worst fault point |
+| One-command run | Chained every script | Crashed: a legacy random generator call in one script blocked a later one. Never visible when steps ran alone | Complete rerun from zero |
+| Generator set point, second fix | Switched to 720 V when a pack current fell to zero | Wrong: two HEALTHY channels were caught during the reserve hold (30 kW instead of 75). The test still passed (14.9 %), so only reading the traces showed it. Now driven by the pack contactor state (23.6 %) | 27 flights, windows and poles rerun |
 
 ## Rules used
 

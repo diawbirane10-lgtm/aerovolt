@@ -3,7 +3,7 @@ function run_all_simscape(rebuildPack)
 % rebuildPack = true also regenerates the 214s43p pack with Simscape Battery (about 7 min more).
 here = fileparts(mfilename('fullpath')); addpath(here,fileparts(here)); if ~exist(fullfile(here,'results'),'dir'), mkdir(fullfile(here,'results')); end
 if nargin>0 && rebuildPack, build_av_battery; end
-build_av_4ch; F = 1e9; test_av_battery;
+build_av_4ch; close_system('aerovolt_4ch',0); F = 1e9; test_av_battery;
 run_matrix('sim_N0_nominal',[0 100 0 1e6 F;0 150 0 1e6 F]); run_matrix('sim_N0_limit',[0 160 0 1e6 F;0 170 0 1e6 F]);
 k = (1:4).'; o = ones(4,1);
 run_matrix('sim_H1_pack_loss',[0*o 100*o k 727*o F*o;0*o 150*o k 1060*o F*o]);

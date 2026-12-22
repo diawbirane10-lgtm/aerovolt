@@ -1,14 +1,21 @@
-function [throttle,log,stop] = av_flight(wind,soct,lost,q)
+function [throttle,log,stop,gen] = av_flight(wind,soct,lost,q)
 % Point-mass aircraft, common throttle and post-fault law, 1 s step. Nominal speeds of av_profile.
 % throttle = [shaft W per motor; 10 sharing biases]. The biases only help: local limits stay in av_winding.
-persistent h x u tl xl grad n b Vp fb
-if isempty(h), h = q.h0; x = q.x0; u = q.u0; tl = -1; xl = 0; grad = 100; n = 0; b = zeros(10,1); Vp = 75; fb = 0; end
-P = sum(wind); W = q.mass*9.80665; v = 75; c = 0; s = soct(1:4); T = soct(5:8)-273.15;
+persistent h x u tl xl grad n b Vp fb nh
+if isempty(h), h = q.h0; x = q.x0; u = q.u0; tl = -1; xl = 0; grad = 100; n = 0; b = zeros(10,1); Vp = q.vc; fb = 0; nh = 0; end
+P = sum(wind); W = q.mass*9.80665; v = q.vc; c = 0; hold = 0; s = soct(1:4); T = soct(5:8)-273.15;
 if lost>0 && tl<0, tl = n; xl = x; end
-goal = min(xl,q.km*1000-xl); togo = xl+goal-x;
+goal = min(xl,q.km*1000-xl); sw = 1;
+if q.turn>0 && tl>=0                                                      % nearest field in flight time, wind included
+    if xl/(q.vc+q.wind)<=(q.km*1000-xl)/(q.vc-q.wind), goal = xl; sw = -1; else, goal = q.km*1000-xl; end
+end
+togo = xl+goal-x;
 if tl<0
-    if h<1799.9 && x<q.km*500, v = 60; c = min(6,1800-h); elseif x>=q.km*1000-19500, v = 65; c = -6; end
-elseif n-tl<60 && h<1799.9 && xl<q.km*250, v = 60; c = 6; xl = x;       % gradient check just after a loss in climb
+    if h<q.hc-.1 && x<q.km*500, v = 60; c = min(q.gc,q.hc-h);
+    elseif x>=q.km*1000-q.hc/6*(65-q.turn*q.wind)
+        v = 65; c = -6; if h<=450 && nh<q.hold, v = 60; c = 0; hold = 1; nh = nh+1; end    % reserve: orbit at 450 m
+    end
+elseif n-tl<60 && h<q.hc-.1 && xl<q.km*250, v = 60; c = q.gc; xl = x;       % gradient check just after a loss in climb
 elseif q.law==1
     if togo<=h/6*65, v = 65; c = -6; end
 elseif q.law>=2
@@ -25,7 +32,7 @@ elseif q.law>=2
     else
         if q.law==2, Vp = bestV(h,W,q); end
         v = Vp; [~,LD] = drag(v,h,W,q);
-        if togo<=.97*h*LD, c = max(-h,-v/LD); end                         % power-off glide, 3 % margin
+        if togo<=.97*h*LD*(v-q.turn*sw*q.wind)/v, c = max(-h,-v/LD); end                         % power-off glide, 3 % margin
     end
 end
 if h<=.01 && c<0, c = 0; end
@@ -36,9 +43,9 @@ ca = c-max(0,Pd-P)*q.etaProp/W;                                           % miss
 if tl>=0 && c>0 && n-tl>10, grad = min(grad,100*ca/v); end
 low = 1; hot = 0; for k = 1:4, if q.tLoss(k)>1e5, low = min(low,s(k)); hot = max(hot,T(k)); end, end
 log = [x h v ca Pd P tl xl goal grad low hot fb s.'];
-x = x+v; h = max(0,h+ca);
+x = x+(1-hold)*(v-sw*q.wind); h = max(0,h+ca);
 u = max(0,min(2*q.winding,u+(Pd-P)/10)); if q.bench>0, u = q.uBench; end
-throttle = [u;b];
+throttle = [u;b]; gen = double(tl>=0 || nh>0);                             % standby generator request
 done = (tl<0 && x>=q.km*1000) || (tl>=0 && q.law>0 && x>=xl+goal);
 stop = double(q.bench==0 && (done || low<=.02 || (tl>=0 && q.law==0 && low<=.10)));
 n = n+1;

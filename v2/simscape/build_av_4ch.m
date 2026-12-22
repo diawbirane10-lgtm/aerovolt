@@ -1,7 +1,9 @@
-function file = build_av_4ch()
+function file = build_av_4ch(M,full)
+% full = true adds the standby turbogenerator, bus short circuits and pack cooling (arch8618).
 % AeroVolt v2: four independent 900 V HVDC channels, ten dual-winding motors, two 28 V zones.
 % Everything on the diagram is generated here. Data: av_sim_params (variable q, base workspace).
-here = fileparts(mfilename('fullpath')); M = 'aerovolt_4ch'; file = fullfile(here,[M '.slx']);
+here = fileparts(mfilename('fullpath')); if nargin<1, M = 'aerovolt_4ch'; end, if nargin<2, full = false; end
+file = fullfile(here,[M '.slx']); if full, file = fullfile(fileparts(here),'arch8618',[M '.slx']); end
 if bdIsLoaded(M), close_system(M,0); end
 if isfile(file), delete(file); end
 load_system('nesl_utility'); load_system('ee_lib'); load_system('batt_lib');
@@ -12,7 +14,7 @@ el = 'fl_lib/Electrical/Electrical Elements/'; se = 'fl_lib/Electrical/Electrica
 letters = 'ABCD'; colors = {'[0.80,0.89,0.98]','[0.99,0.87,0.76]','[0.83,0.94,0.82]','[0.92,0.85,0.96]'};
 
 %% ---- top level
-note(M,'AEROVOLT v2  |  FOUR INDEPENDENT 900 V HVDC CHANNELS',[40 20],20);
+tt = ''; if full, tt = '  |  8 618 kg, STANDBY GENERATOR'; end, note(M,['AEROVOLT v2  |  FOUR INDEPENDENT 900 V HVDC CHANNELS' tt],[40 20],20);
 note(M,'Storage, distribution and loads act together: one pack loss changes voltages, winding sharing, thrust and range.',[40 55],12);
 S1 = sub(M,'Option 1 - Storage',[60 120 270 420],colors{1});
 S2 = sub(M,'Option 2 - Distribution',[380 120 590 420],colors{2});
@@ -29,7 +31,7 @@ for c = 1:4
     b = blk('batt_lib/Cells/Battery (Table-Based)',[S1 '/Pack ' n],[120 y 180 y+70],'T_dependence','simscape.enum.tablebattery.temperature_dependence.no', ...
         'SOC_vec','q.soc','V0_vec','q.ocv','R0_vec',sprintf('q.r0*q.ageR(%d)',c),'AH',sprintf('q.packAh*q.ageQ(%d)',c),'SOC_port','simscape.enum.tablebattery.enable.yes', ...
         'thermal_port','simscape.enum.thermaleffects.model','thermal_mass','q.heatCap', ...
-        'stateOfCharge_specify','on','stateOfCharge_priority','High','stateOfCharge','q.soc0','cell_temperature_specify','on','cell_temperature_priority','High','cell_temperature','303.15');
+        'stateOfCharge_specify','on','stateOfCharge_priority','High','stateOfCharge','q.soc0','cell_temperature_specify','on','cell_temperature_priority','High','cell_temperature','q.T0');
     x = ports([S1 '/Pack ' n]);
     fu = blk([el 'Resistor'],[S1 '/Fuse F' n],[260 y 310 y+30],'R','1e-4');
     k = blk([el 'Variable Resistor'],[S1 '/Contactors K' n],[380 y 430 y+30],'Rmin','1e-6');
@@ -49,6 +51,11 @@ for c = 1:4
     tr = blk('fl_lib/Thermal/Thermal Elements/Thermal Reference',[S1 '/T0 ' n],[300 y+150 320 y+170]);
     t = blk(['nesl_utility/PS-Simulink' newline 'Converter'],[S1 '/K ' n],[760 y+135 790 y+155],'Unit','K');
     ln(S1,x.h,ts.LConn(1)); ln(S1,ts.RConn(1),tr.LConn(1)); ln(S1,ts.RConn(2),t.LConn); ln(S1,t.Outport,mx.Inport(4+c));
+    if full                                                % cold plate to a coolant at fixed temperature
+        cv = blk('fl_lib/Thermal/Thermal Elements/Convective Heat Transfer',[S1 '/Cold plate ' n],[400 y+110 440 y+140],'area','1','heat_tr_coeff','q.UA');
+        tc = blk('fl_lib/Thermal/Thermal Sources/Temperature Source',[S1 '/Coolant ' n],[500 y+110 540 y+140],'temperature','q.Tcool');
+        ln(S1,x.h,cv.LConn(1)); ln(S1,cv.RConn(1),tc.LConn(1));
+    end
 end
 
 %% ---- option 2: feeders and link capacitors
@@ -70,6 +77,17 @@ for c = 1:4
     s = blk(['nesl_utility/PS-Simulink' newline 'Converter'],[S2 '/amp ' n],[700 y-30 730 y-10],'Unit','A'); ln(S2,i.RConn(1),s.LConn); ln(S2,s.Outport,mx.Inport(4+c));
     sv = blk(['nesl_utility/Solver' newline 'Configuration'],[S2 '/Solver ' n],[330 y+100 370 y+130]); ln(S2,sv.RConn,g.LConn(1));   % one network per channel
 end
+
+if full, for c = 1:4                                       % solid bus fault, 1 ms from open to 10 mohm
+    y = 80+(c-1)*190; n = letters(c); d = get_param([S2 '/Link C ' n],'PortHandles');
+    ck = blk('simulink/Sources/Clock',[S2 '/Fault clock ' n],[20 y+70 40 y+90]);
+    k1 = blk('simulink/Sources/Constant',[S2 '/Fault time ' n],[20 y+100 50 y+120],'Value',sprintf('q.tShort(%d)',c));
+    sm = blk('simulink/Math Operations/Sum',[S2 '/Since fault ' n],[70 y+75 90 y+95],'ShowName','off','Inputs','+-'); ln(S2,ck.Outport,sm.Inport(1)); ln(S2,k1.Outport,sm.Inport(2));
+    sa = blk('simulink/Discontinuities/Saturation',[S2 '/1 ms ' n],[110 y+75 140 y+95],'LowerLimit','0','UpperLimit','1e-3'); ln(S2,sm.Outport,sa.Inport);
+    fc = blk('simulink/User-Defined Functions/Fcn',[S2 '/Fault ohm ' n],[160 y+75 240 y+95],'Expr','exp(2.302585*(6-8000*u))'); ln(S2,sa.Outport,fc.Inport);
+    sp = blk(['nesl_utility/Simulink-PS' newline 'Converter'],[S2 '/fault PS ' n],[260 y+75 290 y+95],'Unit','Ohm'); ln(S2,fc.Outport,sp.Inport);
+    k = blk([el 'Variable Resistor'],[S2 '/Bus fault ' n],[480 y+40 510 y+80],'Orientation','down','Rmin','1e-3'); ln(S2,sp.RConn,k.LConn(1)); ln(S2,d.LConn(1),k.LConn(end)); ln(S2,k.RConn(1),d.RConn(1));
+end, end
 
 %% ---- option 3: motors, 28 V zones, auxiliaries
 in = blk('simulink/Sources/In1',[S3 '/Throttle'],[20 20 50 34]);
@@ -125,6 +143,8 @@ f = get_param([S4 '/Aircraft and throttle'],'PortHandles');
 ln(S4,z1.Outport,f.Inport(1)); ln(S4,z2.Outport,f.Inport(2)); 
 rt = blk('simulink/Discrete/Zero-Order Hold',[S4 '/1 s samples mode'],[330 130 360 150],'SampleTime','1'); ln(S4,sup.lost,rt.Inport); ln(S4,rt.Outport,f.Inport(3));
 o1 = blk('simulink/Sinks/Out1',[S4 '/Throttle'],[700 40 730 54]); ln(S4,f.Outport(1),o1.Inport);
+if full, og = blk('simulink/Sinks/Out1',[S4 '/Generator request'],[700 280 730 294],'Port','2'); ln(S4,f.Outport(4),og.Inport);
+else, og = blk('simulink/Sinks/Terminator',[S4 '/No generator'],[700 280 720 300]); ln(S4,f.Outport(4),og.Inport); end
 o2 = blk('simulink/Sinks/Out1',[S4 '/Shed'],[700 230 730 244]); ln(S4,sup.shed,o2.Inport);
 st = blk('simulink/Sinks/Stop Simulation',[S4 '/Stop'],[700 130 730 160]); ln(S4,f.Outport(3),st.Inport);
 w = blk('simulink/Sinks/To Workspace',[S4 '/Log flight'],[700 80 760 100],'VariableName','flight','SaveFormat','Structure With Time'); ln(S4,f.Outport(2),w.Inport);
@@ -134,7 +154,13 @@ h1 = get_param(S1,'PortHandles'); h2 = get_param(S2,'PortHandles'); h3 = get_par
 for c = 1:4, ln(M,h1.RConn(c),h2.LConn(c)); ln(M,h2.RConn(c),h3.LConn(c)); end
 t = blk('simulink/Sources/Constant',[M '/Loss time of each pack'],[20 60+30 60 104],'Value','q.tLoss'); ln(M,t.Outport,h1.Inport);
 ln(M,h3.Outport(1),h4.Inport(1)); ln(M,h1.Outport,h4.Inport(2)); ln(M,h2.Outport,h4.Inport(3));
-ln(M,h4.Outport(1),h3.Inport(1)); ln(M,h4.Outport(2),h3.Inport(2));
+ln(M,h4.Outport(1),h3.Inport(1)); ln(M,h4.Outport(end),h3.Inport(2));
+if full
+    S5 = sub(M,'Standby turbogenerator',[700 520 930 680],colors{4}); genset(S5,letters); h5 = get_param(S5,'PortHandles');
+    for c = 1:4, ln(M,h2.RConn(c),h5.LConn(c)); end
+    ln(M,h4.Outport(2),h5.Inport(1)); ln(M,h2.Outport,h5.Inport(2));
+    w = blk('simulink/Sinks/To Workspace',[M '/Log pgen'],[1000 590 1060 610],'VariableName','pgen','SaveFormat','Structure With Time'); ln(M,h5.Outport,w.Inport);
+end
 lp = [295 450 355 470;610 450 670 470;1000 185 1060 205;1000 350 1060 370];
 src = {h1.Outport,'soct';h2.Outport,'vi';h3.Outport(1),'wind';h3.Outport(2),'v28'};
 for k = 1:4
@@ -151,6 +177,37 @@ n = 1; while getSimulinkBlockHandle(sprintf('%s/%s node %d',S,name,n))>0, n = n+
 h = blk('nesl_utility/Connection Label',sprintf('%s/%s node %d',S,name,n),pos,'Label',name,'ShowName','off'); p = [h.LConn h.RConn]; ln(S,p(1),port);
 end
 function y = h1y(port), p = get_param(port,'Position'); y = p(2); end
+function genset(S,letters)                                 % one isolated winding and rectifier per channel, voltage droop, power limit
+    i1 = blk('simulink/Sources/In1',[S '/Request'],[20 30 50 44]); i2 = blk('simulink/Sources/In1',[S '/V and I'],[20 90 50 104]);
+    z1 = blk('simulink/Discrete/Unit Delay',[S '/Request sample'],[80 27 110 47],'InitialCondition','0','SampleTime','q.tSup'); ln(S,i1.Outport,z1.Inport);
+    z2 = blk('simulink/Discrete/Unit Delay',[S '/V sample'],[80 87 110 107],'InitialCondition','[q.v0*ones(1,4) zeros(1,4)]','SampleTime','q.tSup'); ln(S,i2.Outport,z2.Inport);
+    blk('simulink/User-Defined Functions/MATLAB Function',[S '/Start and fault latch'],[150 25 270 110]);
+    c = find(sfroot,'-isa','Stateflow.EMChart','Path',[S '/Start and fault latch']);
+    c.Script = strjoin({'function en = fcn(req,vi,q)','% en(1:4) enables, en(5:8) voltage references: a channel whose pack contactor is open (auxiliary contact) gets the lower bus-forming reference.','% 45 s start-up, then one rectifier per channel; a bus still below 200 V half a second later is latched off (short circuit).', ...
+        'persistent n m bad, if isempty(n), n = 0; m = 0; bad = false(4,1); end','v = reshape(vi(1:4),4,1); form = m>reshape(q.tLoss,4,1); m = m+q.tSup;','if req>0, n = n+q.tSup; end','on = n>=q.tGen && q.Pgen>0;', ...
+        'if n>q.tGen+max(.5,1.5*q.tSup), bad = bad | v<200; end','en = [double(on & ~bad); q.Vgen+(q.Vform-q.Vgen)*double(form)];','end'},newline);
+    qq = c.find('-isa','Stateflow.Data','Name','q'); qq.Scope = 'Parameter'; qq.Tunable = false; c.ChartUpdate = 'DISCRETE'; c.SampleTime = 'q.tSup';
+    f = get_param([S '/Start and fault latch'],'PortHandles'); ln(S,z1.Outport,f.Inport(1)); ln(S,z2.Outport,f.Inport(2));
+    dm = blk('simulink/Signal Routing/Demux',[S '/en'],[300 25 305 110],'Outputs','8'); ln(S,f.Outport,dm.Inport);
+    mx = blk('simulink/Signal Routing/Mux',[S '/P'],[900 60 905 700],'Inputs','4'); o = blk('simulink/Sinks/Out1',[S '/Generator W'],[940 373 970 387]); ln(S,mx.Outport,o.Inport);
+    for k = 1:4
+        y = 150+(k-1)*160; n = letters(k);
+        a = blk('nesl_utility/Connection Port',[S '/' n],[30 y 60 y+14],'Side','Left');
+        v = blk('fl_lib/Electrical/Electrical Sensors/Voltage Sensor',[S '/V ' n],[100 y+30 140 y+70]); g = blk('fl_lib/Electrical/Electrical Elements/Electrical Reference',[S '/Return ' n],[110 y+100 130 y+120]);
+        cs = blk('fl_lib/Electrical/Electrical Sources/Controlled Current Source',[S '/Rectifier ' n],[760 y+20 800 y+70],'Orientation','up');
+        s = blk(['nesl_utility/PS-Simulink' newline 'Converter'],[S '/volt ' n],[170 y+35 200 y+55],'Unit','V');
+        ln(S,a.RConn,v.LConn(1)); ln(S,v.RConn(2),g.LConn(1)); ln(S,v.RConn(1),s.LConn); ln(S,cs.LConn(1),a.RConn);
+        g2 = blk('fl_lib/Electrical/Electrical Elements/Electrical Reference',[S '/Rectifier return ' n],[770 y+95 790 y+115],'ShowName','off'); ln(S,cs.RConn(end),g2.LConn(1));
+        m = blk('simulink/Signal Routing/Mux',[S '/x' n],[350 y+20 355 y+70],'Inputs','3'); ln(S,dm.Outport(k),m.Inport(1)); ln(S,s.Outport,m.Inport(2)); ln(S,dm.Outport(4+k),m.Inport(3));
+        d = blk('simulink/User-Defined Functions/Fcn',[S '/Droop ' n],[390 y+10 510 y+30],'Expr','2*(u(3)-u(2))'); lm = blk('simulink/User-Defined Functions/Fcn',[S '/Power limit ' n],[390 y+60 510 y+80],'ShowName','off','Expr','u(1)*q.Pgen/4/(300+(u(2)>300)*(u(2)-300))');
+        ln(S,m.Outport,d.Inport); ln(S,m.Outport,lm.Inport);
+        z = blk('simulink/Sources/Constant',[S '/zero ' n],[390 y+100 410 y+115],'ShowName','off','Value','0');
+        sat = blk('simulink/Discontinuities/Saturation Dynamic',[S '/Limit ' n],[550 y+20 590 y+80],'ShowName','off'); ln(S,lm.Outport,sat.Inport(1)); ln(S,d.Outport,sat.Inport(2)); ln(S,z.Outport,sat.Inport(3));
+        lg = blk('simulink/Continuous/Transfer Fcn',[S '/1 ms response ' n],[620 y+30 670 y+60],'Numerator','1','Denominator','[1e-3 1]'); ln(S,sat.Outport,lg.Inport);
+        ci = blk(['nesl_utility/Simulink-PS' newline 'Converter'],[S '/amp ' n],[700 y+35 730 y+55],'Unit','A'); ln(S,lg.Outport,ci.Inport); ln(S,ci.RConn,cs.RConn(1));
+        p = blk('simulink/Math Operations/Product',[S '/VI ' n],[850 y+30 870 y+60],'ShowName','off'); ln(S,s.Outport,p.Inport(1)); ln(S,lg.Outport,p.Inport(2)); ln(S,p.Outport,mx.Inport(k));
+    end
+end
 function motor(S,index)
 el = 'fl_lib/Electrical/Electrical Elements/'; se = 'fl_lib/Electrical/Electrical Sensors/';
     i = blk('simulink/Sources/In1',[S '/Throttle'],[20 303 50 317]);

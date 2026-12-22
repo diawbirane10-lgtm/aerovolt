@@ -2,6 +2,8 @@
 
 22/12/2026, MATLAB R2024a. **Tout est simulation**, aucune mesure matérielle. Critères écrits avant essai, ajouts datés : [CRITERES.md](simscape/CRITERES.md). Contrôle fait par l'IA qui a écrit le code : **pas encore de relecture indépendante**.
 
+> **Suite de l'étude :** la masse de 11,26 t, la double panne, le court-circuit, le vent et le refroidissement sont traités par la [nouvelle architecture à 8 618 kg](arch8618/RAPPORT_8618.md). Ce rapport reste celui du premier avion.
+
 ## Réponse courte
 
 - **À 100 km, oui**, quel que soit le pack perdu, en montée ou à mi-distance, même avec le critère le plus sévère.
@@ -66,9 +68,9 @@ Pack le plus bas à l'arrivée, perte de A à mi-distance :
 - Courbe de tension, masse d'intégration, protections et vieillissement : hypothèses. La masse du pack (B4) reprend la même hypothèse que l'étude, ce n'est pas une preuve indépendante.
 - Packs sans refroidissement, air calme, pas de remise de gaz ni de déroutement. Le plané arrive avec 3 % de marge.
 - Convertisseurs moyennés : pas de découpage, pas d'arc réel (rampe de 2 ms), pas de sélectivité des fusibles.
-- Une seule panne à la fois. Double panne, court-circuit de bus et panne d'onduleur : NOT RUN.
+- Une seule panne à la fois. Double panne et court-circuit de bus : NOT RUN sur cet avion, testés sur le nouveau. Panne d'onduleur : NOT RUN.
 - H2 vérifiée en 4 points de vol et un seul coin de tolérance, le plus défavorable supposé.
-- Topologie à double bobinage : déjà brevetée, [US 12006048](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12006048). Voir [la veille](docs/VEILLE_CONCURRENTS.md).
+- Topologie à double bobinage : déjà brevetée, [US 12006048](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12006048).
 
 ## Contribution défendable
 
@@ -76,7 +78,4 @@ Une règle de vol simple, sans calcul lourd, transforme la perte d'un pack en ar
 
 ## Suite proposée
 
-1. Double panne et court-circuit de bus, critères écrits d'abord.
-2. Refroidissement et vent de face : la température limite déjà la loi 2.
-3. Comparaison avec un avion à turbopropulseurs et plusieurs missions types, demandées en version avancée du sujet.
-4. Relecture humaine, traduction en anglais, vidéo de 3 à 5 min.
+Voir la fin du [rapport 8 618 kg](arch8618/RAPPORT_8618.md).

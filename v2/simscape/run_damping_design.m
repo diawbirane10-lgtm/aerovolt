@@ -5,7 +5,7 @@ here = fileparts(mfilename('fullpath')); q = av_sim_params(); p = av_params(4);
 Pr = 2*q.winding*10/q.etaDrive; ops = [Pr/4+1250 .9;Pr/4+1250 .3;(7.361e5/.94+5e3)/3 .1;Pr/4+1250 .1]; %#ok<NASGU>
 corner = 1+.2*(2*dec2bin(0:7)-97);                          % all +-20 % combinations of C, L, R
 fix = [1.5 2*pi*60 0 1e-6];
-[m0,d0] = margins(fix); c0 = minC(fix); best = fix; cb = c0; rng(3);
+[m0,d0] = margins(fix); c0 = minC(fix); best = fix; cb = c0; rng('default'); rng(3);
 for k = 1:12
     x0 = log([1.5 2*pi*60 1e-4 2e-5].*exp(.7*randn(1,4)));
     [x,f] = fminsearch(@(x) cost(x),x0,optimset('MaxFunEvals',140,'Display','off')); if f<cb, cb = f; best = exp(x); end

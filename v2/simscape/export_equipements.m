@@ -1,11 +1,16 @@
-function T = export_equipements()
+function T = export_equipements(new)
 % Equipment list for the later AutoCAD Electrical phase. Status tells sizing data from assumptions.
 here = fileparts(mfilename('fullpath')); p = av_params(4); m = av_mass(p); q = av_sim_params(); L = 'ABCD'; R = {};
+rate = m.ratingW; pk = {'Pack traction 214s43p Molicel P45B',sprintf('%.0f kWh, %.0f kg',q.np*214*16.2/1e3,q.np*214*.07/.72),'fiche cellule + Simscape Battery'}; file = fullfile(here,'results','equipements.csv'); new = nargin>0 && new;
+if new                                                     % 8 618 kg architecture
+    addpath(fullfile(fileparts(here),'arch8618')); q = av_sim_params_8618(); rate = q.ratingW; c = cells_8618(); c = c(4); E = interp1(q.soc,q.ocv,.3); Rn = interp1(q.soc,q.r0,.3)+q.feederR;
+    m.amps = 2*rate/(E+sqrt(E^2-4*Rn*rate)); pk = {'Pack traction 214s10p Amprius SA88',sprintf('%.0f kWh, %.0f kg',q.np*214*c.Wh/1e3,q.np*214*c.kg/.66),'fiche cellule + batterie tabulaire Simscape'}; file = fullfile(fileparts(here),'arch8618','results','equipements_8618.csv');
+end
 I = m.amps; Vm = q.ocv(end); Pw = q.winding/q.etaDrive; Cw = .66e-3; H = 'hypothese etude'; S = 'calcul v2 + Simscape'; none = NaN;
 A = @(varargin) varargin;
 for k = 1:4
     n = L(k);
-    R(end+1,:) = A(['BAT-' n],'Pack traction 214s43p Molicel P45B',Vm,I,m.ratingW,q.packR,none,none,sprintf('%.0f kWh, %.0f kg',q.np*214*16.2/1e3,q.np*214*.07/.72),'fiche cellule + Simscape Battery','a verifier par mesure'); %#ok<*AGROW>
+    R(end+1,:) = A(['BAT-' n],pk{1},Vm,I,rate,q.packR,none,none,pk{2},pk{3},'a verifier par mesure'); %#ok<*AGROW>
     R(end+1,:) = A(['FU-' n],'Fusible HT de pack',Vm,I,none,1e-4,none,none,sprintf('>= %.0f A continu, 1000 VDC',ceil(1.25*I/10)*10),S,'calibre a confirmer (selectivite non etudiee)');
     for s = '+-', R(end+1,:) = A(['KM-' n s],'Contacteur principal HT',Vm,I,none,1e-4,none,none,sprintf('>= %.0f A, 1000 VDC, coupure en charge',ceil(1.1*I/10)*10),S,'arc modelise par une rampe de 2 ms'); end
     R(end+1,:) = A(['KP-' n],'Contacteur de precharge',Vm,Vm/150,none,150,none,none,'10 A, 1000 VDC',H,'non simule');
@@ -26,6 +31,13 @@ for k = 1:2
     R(end+1,:) = A(['AUX-' char('B'+2*(k-1))],'Auxiliaires HT delestables',Vm,q.auxHV/600,q.auxHV,none,none,none,'delestes sur perte de pack','repartition des 5 kW',H);
 end
 R(end+1,:) = A('KC-28','Couplage 28 V normalement ouvert',28,60,none,none,none,none,'60 A','architecture','non simule');
+if new
+    R(end+1,:) = A('TG-1','Turbogenerateur de secours, 4 enroulements isoles',800,none,q.Pgen,none,none,none,'300 kW, 45 s de demarrage, 90 kg de carburant','Simscape + hypothese 1,2 kW/kg','fournisseur a choisir');
+    for k = 1:4
+        R(end+1,:) = A(['RD-' L(k)],['Redresseur actif canal ' L(k)],800,q.Pgen/4/650,q.Pgen/4,none,none,none,'75 kW, statisme 0,5 ohm','Simscape','moyenne, sans decoupage');
+        R(end+1,:) = A(['FR-' L(k)],'Plaque froide de pack',none,none,none,none,none,none,'150 W/K','Simscape','pompe et echangeur non modelises');
+    end
+end
 T = cell2table(R,'VariableNames',{'repere','fonction','U_V','I_A','P_W','R_ohm','L_H','C_F','calibre','source','statut'});
-writetable(T,fullfile(here,'results','equipements.csv'),'Delimiter',';'); fprintf('%d equipements\n',height(T));
+writetable(T,file,'Delimiter',';'); fprintf('%d equipements\n',height(T));
 end

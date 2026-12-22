@@ -1,0 +1,5 @@
+point,max_real_electrical,frequency_Hz,pass,note
+"climb, 4 packs, 95 %",-198.167787454822,0,1,
+"cruise, 4 packs, 20 %",-198.190814585546,0,1,
+"full power, pack A lost, 30 %",-198.185246294492,0,1,
+"cruise, pack A lost, genset on, 20 %",-198.189070316565,0,1,
