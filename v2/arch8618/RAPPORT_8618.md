@@ -79,11 +79,30 @@ Le trajet normal reste **100 % sur batterie, groupe arrêté**. Le groupe a 4 en
 - Livrables attendus : modèles et scripts reproductibles, paramètres sourcés, matrice de scénarios, CSV des résultats, tableau comparatif et justification du choix final. Statut H3 : NOT RUN pour la configuration actuelle jusqu'à production et revue de ces preuves. Aucun résultat AC ou hybride n'est revendiqué ici.
 - Décision ouverte : conserver ou réviser le choix HVDC selon les résultats. Cette étape ne constitue ni validation matérielle ni certification aéronautique.
 
+### Extension H3 — plan factoriel topologie × distribution (NOT RUN)
+
+La topologie (centralisée, zonale distribuée, multicanal) et la nature de distribution (AC, DC, hybride AC/DC) sont deux facteurs distincts. Définir précisément leurs frontières, chemins de puissance et domaines de défaillance avant de construire les variantes ; une architecture zonale peut aussi être multicanal. La matrice ci-dessous est un plan d'étude, pas une affirmation que les neuf variantes sont toutes réalisables.
+
+| Topologie | AC | DC | Hybride AC/DC |
+|---|---|---|---|
+| Centralisée | À construire/auditer | À auditer/rejouer | À construire/auditer |
+| Zonale distribuée | À construire/auditer | À auditer/rejouer | À construire/auditer |
+| Multicanal | NOT RUN | Référence simulée, reproduction à faire | NOT RUN |
+
+**Ordre d'exécution :**
+1. H3a — Reproduire intégralement la référence 8 618 kg dans MATLAB R2024a à partir des modèles, paramètres, scripts et CSV existants. Vérifier les écarts par rapport aux résultats archivés avec des tolérances définies avant essai ; signaler les anomalies d'indicateurs, notamment le cas S4, sans modifier silencieusement la référence.
+2. H3b — Comparer en priorité les trois variantes multicanal, à quatre domaines de distribution indépendants lorsque faisable. Définir les interfaces batteries, générateur de secours, propulsion et charges critiques ; dimensionner conversion, protections, câbles, refroidissement et commande pour chaque variante. En AC, spécifier fréquence, tension, synchronisation si sources parallèles et qualité de puissance ; en hybride, expliciter les frontières AC/DC. Ne pas présumer qu'un étage DC/DC ou AC/AC est nécessaire sans justification.
+3. H3c — Étendre aux neuf cellules de la matrice sous exigences fonctionnelles communes. Identifier les variantes irréalisables et justifier leur exclusion ; analyser les effets propres de la topologie et de la distribution ainsi que leurs interactions. Ne pas confondre une différence de redondance ou de masse avec un effet intrinsèque AC/DC.
+
+**Comparabilité et acceptation :** conserver mission 100 km, profil de vol, charge utile cible, réserve, conditions environnementales et exigences de continuité ; appliquer des contraintes de masse et de sécurité identiques, sans masquer les écarts de dimensionnement. Comparer défauts fonctionnellement équivalents (perte de source, de canal, court-circuit, défaut de conversion), y compris les cas combinés pertinents. Documenter les différences de protection et de dynamique. Distinguer modèles moyennés et commutés ; ne pas déduire une validation de protection physique d'un modèle moyenné. Fixer les seuils et tolérances avant exécution, vérifier les bilans et sensibilités. Rapporter les échecs et les cas non exécutés.
+
+**Livrables :** manifeste des neuf configurations avec statut et provenance, modèles/scripts R2024a, matrice d'exigences et scénarios, résultats CSV, comparaison multicritère (masse, énergie, pertes, thermique, stabilité, continuité), analyse des interactions et décision argumentée. Tester la sensibilité aux pondérations si un score agrégé est utilisé. Le choix HVDC multicanal reste révisable. Aucun nouveau résultat n'est revendiqué par cette extension documentaire.
+
 ## Suite proposée
 
 1. Bilan de masse de la cellule d'avion : c'est lui qui décide entre 13 et 19 passagers.
 2. Choix de cellule selon la durée de vie, pas seulement la masse.
-3. Exécuter H3 selon le protocole ci-dessus avant de conclure sur le choix AC/DC/hybride.
+3. Exécuter H3a, H3b puis H3c selon le protocole étendu ci-dessus avant de conclure sur le choix de topologie et de distribution.
 4. Relecture humaine, traduction en anglais, vidéo de 3 à 5 min.
 
 ## Sources
