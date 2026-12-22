@@ -1,0 +1,70 @@
+repere;fonction;U_V;I_A;P_W;R_ohm;L_H;C_F;calibre;source;statut
+BAT-A;Pack traction 214s43p Molicel P45B;898.8;560.33841737575;405294.564402408;0.0821162790697674;NaN;NaN;149 kWh, 895 kg;fiche cellule + Simscape Battery;a verifier par mesure
+FU-A;Fusible HT de pack;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 710 A continu, 1000 VDC;calcul v2 + Simscape;calibre a confirmer (selectivite non etudiee)
+KM-A+;Contacteur principal HT;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 620 A, 1000 VDC, coupure en charge;calcul v2 + Simscape;arc modelise par une rampe de 2 ms
+KM-A-;Contacteur principal HT;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 620 A, 1000 VDC, coupure en charge;calcul v2 + Simscape;arc modelise par une rampe de 2 ms
+KP-A;Contacteur de precharge;898.8;5.992;NaN;150;NaN;NaN;10 A, 1000 VDC;hypothese etude;non simule
+RP-A;Resistance de precharge;898.8;5.992;NaN;150;NaN;NaN;267 J par charge, 0,5 s;hypothese etude;calcul, non simule
+W-A;Depart HVDC aller-retour 15 m;898.8;560.33841737575;NaN;0.006;5e-05;NaN;187 mm2 Cu a 3 A/mm2;depot GitHub + av_mass;hypothese etude
+C-A;Condensateur de liaison;898.8;NaN;NaN;NaN;NaN;0.00066;0,66 mF, 1000 VDC;H2;calcul v2 + Simscape
+BAT-B;Pack traction 214s43p Molicel P45B;898.8;560.33841737575;405294.564402408;0.0821162790697674;NaN;NaN;149 kWh, 895 kg;fiche cellule + Simscape Battery;a verifier par mesure
+FU-B;Fusible HT de pack;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 710 A continu, 1000 VDC;calcul v2 + Simscape;calibre a confirmer (selectivite non etudiee)
+KM-B+;Contacteur principal HT;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 620 A, 1000 VDC, coupure en charge;calcul v2 + Simscape;arc modelise par une rampe de 2 ms
+KM-B-;Contacteur principal HT;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 620 A, 1000 VDC, coupure en charge;calcul v2 + Simscape;arc modelise par une rampe de 2 ms
+KP-B;Contacteur de precharge;898.8;5.992;NaN;150;NaN;NaN;10 A, 1000 VDC;hypothese etude;non simule
+RP-B;Resistance de precharge;898.8;5.992;NaN;150;NaN;NaN;267 J par charge, 0,5 s;hypothese etude;calcul, non simule
+W-B;Depart HVDC aller-retour 15 m;898.8;560.33841737575;NaN;0.006;5e-05;NaN;187 mm2 Cu a 3 A/mm2;depot GitHub + av_mass;hypothese etude
+C-B;Condensateur de liaison;898.8;NaN;NaN;NaN;NaN;0.00066;0,66 mF, 1000 VDC;H2;calcul v2 + Simscape
+BAT-C;Pack traction 214s43p Molicel P45B;898.8;560.33841737575;405294.564402408;0.0821162790697674;NaN;NaN;149 kWh, 895 kg;fiche cellule + Simscape Battery;a verifier par mesure
+FU-C;Fusible HT de pack;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 710 A continu, 1000 VDC;calcul v2 + Simscape;calibre a confirmer (selectivite non etudiee)
+KM-C+;Contacteur principal HT;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 620 A, 1000 VDC, coupure en charge;calcul v2 + Simscape;arc modelise par une rampe de 2 ms
+KM-C-;Contacteur principal HT;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 620 A, 1000 VDC, coupure en charge;calcul v2 + Simscape;arc modelise par une rampe de 2 ms
+KP-C;Contacteur de precharge;898.8;5.992;NaN;150;NaN;NaN;10 A, 1000 VDC;hypothese etude;non simule
+RP-C;Resistance de precharge;898.8;5.992;NaN;150;NaN;NaN;267 J par charge, 0,5 s;hypothese etude;calcul, non simule
+W-C;Depart HVDC aller-retour 15 m;898.8;560.33841737575;NaN;0.006;5e-05;NaN;187 mm2 Cu a 3 A/mm2;depot GitHub + av_mass;hypothese etude
+C-C;Condensateur de liaison;898.8;NaN;NaN;NaN;NaN;0.00066;0,66 mF, 1000 VDC;H2;calcul v2 + Simscape
+BAT-D;Pack traction 214s43p Molicel P45B;898.8;560.33841737575;405294.564402408;0.0821162790697674;NaN;NaN;149 kWh, 895 kg;fiche cellule + Simscape Battery;a verifier par mesure
+FU-D;Fusible HT de pack;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 710 A continu, 1000 VDC;calcul v2 + Simscape;calibre a confirmer (selectivite non etudiee)
+KM-D+;Contacteur principal HT;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 620 A, 1000 VDC, coupure en charge;calcul v2 + Simscape;arc modelise par une rampe de 2 ms
+KM-D-;Contacteur principal HT;898.8;560.33841737575;NaN;0.0001;NaN;NaN;>= 620 A, 1000 VDC, coupure en charge;calcul v2 + Simscape;arc modelise par une rampe de 2 ms
+KP-D;Contacteur de precharge;898.8;5.992;NaN;150;NaN;NaN;10 A, 1000 VDC;hypothese etude;non simule
+RP-D;Resistance de precharge;898.8;5.992;NaN;150;NaN;NaN;267 J par charge, 0,5 s;hypothese etude;calcul, non simule
+W-D;Depart HVDC aller-retour 15 m;898.8;560.33841737575;NaN;0.006;5e-05;NaN;187 mm2 Cu a 3 A/mm2;depot GitHub + av_mass;hypothese etude
+C-D;Condensateur de liaison;898.8;NaN;NaN;NaN;NaN;0.00066;0,66 mF, 1000 VDC;H2;calcul v2 + Simscape
+M-L1;Moteur double bobinage, canaux A et B, bras 2.5 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-L1-A;Onduleur du bobinage 1, canal A;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-L1-B;Onduleur du bobinage 2, canal B;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+M-L2;Moteur double bobinage, canaux A et B, bras 4.0 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-L2-A;Onduleur du bobinage 1, canal A;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-L2-B;Onduleur du bobinage 2, canal B;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+M-L3;Moteur double bobinage, canaux A et C, bras 5.5 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-L3-A;Onduleur du bobinage 1, canal A;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-L3-C;Onduleur du bobinage 2, canal C;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+M-L4;Moteur double bobinage, canaux B et D, bras 7.0 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-L4-B;Onduleur du bobinage 1, canal B;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-L4-D;Onduleur du bobinage 2, canal D;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+M-L5;Moteur double bobinage, canaux C et D, bras 8.5 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-L5-C;Onduleur du bobinage 1, canal C;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-L5-D;Onduleur du bobinage 2, canal D;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+M-R1;Moteur double bobinage, canaux C et D, bras 2.5 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-R1-C;Onduleur du bobinage 1, canal C;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-R1-D;Onduleur du bobinage 2, canal D;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+M-R2;Moteur double bobinage, canaux A et D, bras 4.0 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-R2-A;Onduleur du bobinage 1, canal A;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-R2-D;Onduleur du bobinage 2, canal D;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+M-R3;Moteur double bobinage, canaux B et C, bras 5.5 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-R3-B;Onduleur du bobinage 1, canal B;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-R3-C;Onduleur du bobinage 2, canal C;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+M-R4;Moteur double bobinage, canaux B et C, bras 7.0 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-R4-B;Onduleur du bobinage 1, canal B;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-R4-C;Onduleur du bobinage 2, canal C;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+M-R5;Moteur double bobinage, canaux A et D, bras 8.5 m;898.8;269.363042934938;151920.756215305;NaN;NaN;NaN;2 x 76 kW arbre;calcul v2 + Simscape;machine non dimensionnee
+OND-R5-A;Onduleur du bobinage 1, canal A;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+OND-R5-D;Onduleur du bobinage 2, canal D;898.8;134.681521467469;80808.9128804815;NaN;NaN;NaN;81 kW, 1200 V SiC a etudier;calcul v2 + Simscape;pertes moyennees 94 %
+CVS-A;Convertisseur 900/28 V cockpit;898.8;1.0752688172043;645.161290322581;NaN;NaN;NaN;60 A cote 28 V;Simscape;hypothese etude
+B28-A;Batterie locale 28 V cockpit;28;23.0769230769231;NaN;0.025;NaN;NaN;15 Ah;Simscape;hypothese etude
+AUX-B;Auxiliaires HT delestables;898.8;3.16666666666667;1900;NaN;NaN;NaN;delestes sur perte de pack;repartition des 5 kW;hypothese etude
+CVS-C;Convertisseur 900/28 V avant;898.8;1.0752688172043;645.161290322581;NaN;NaN;NaN;60 A cote 28 V;Simscape;hypothese etude
+B28-C;Batterie locale 28 V avant;28;23.0769230769231;NaN;0.025;NaN;NaN;15 Ah;Simscape;hypothese etude
+AUX-D;Auxiliaires HT delestables;898.8;3.16666666666667;1900;NaN;NaN;NaN;delestes sur perte de pack;repartition des 5 kW;hypothese etude
+KC-28;Couplage 28 V normalement ouvert;28;60;NaN;NaN;NaN;NaN;60 A;architecture;non simule

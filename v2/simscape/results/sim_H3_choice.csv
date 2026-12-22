@@ -1,0 +1,3 @@
+dc_kWh_equal_mass,ac_kWh_equal_mass,mixed_kWh_equal_mass,dc_mean_kWh,ac_mean_kWh,mixed_mean_kWh,dc_best_pct,ac_best_pct,mixed_best_pct,extra_dc_protection_kg_to_reverse,losses,pass
+471.365649780828,473.131136344978,472.928651796643,475.46064714676,484.26678369549,480.282466339072,99.975,0,0.025,162.195231927155,averaged block losses only,1
+471.365649780828,473.131136344978,472.928651796643,475.46064714676,496.015452507531,492.031135151113,100,0,0,381.381820246746,plus proportional converter loss,1
